@@ -104,6 +104,8 @@ sequenceDiagram
 | Fitting calendar | A 10 AM two-hour fitting blocked 11:30 AM. Staff approval, rescheduling and cancellation were exercised. | Local database |
 | 3D assets | Loaded 13 gown and 25 accessory GLBs and checked finite, nonempty bounds | Geometry check only |
 | Browser workflow | Guest checkout reached the invoice. Staff navigation and the product editor opened. The desk fit widths of 390, 768 and 1440 pixels. | Chrome with isolated API fixtures |
+| Local stylist | Express returned HTTP 200, streamed text and a completion marker for a fitting question | Ollama with qwen3:1.7b running locally |
+| GitHub Actions | [Run 49491162267](https://github.com/WahidaAkhter/Velora-Bridal-Shop/actions/runs/49491162267) passed on implementation commit 845b75a | Clean Linux installation, lint, tests, build and Chrome fixtures |
 | Build and lint | Production build and error-level lint passed | Large JavaScript chunks and lint warnings remain |
 
 ### Screenshots with sample data
@@ -114,7 +116,7 @@ These screenshots demonstrate the interface. Their figures are synthetic and mus
 
 ## Limits and next validation
 
-The configured Supabase hostname did not resolve during this session. Migration 008 was not applied remotely. Live sign-in, OAuth callbacks, password recovery, cross-device persistence, external AI replies and public deployment still require verification. No gateway, automated refunds, courier integration or bulk email delivery is included. Staff record shipment and cash status manually. An approved return does not trigger a financial transfer. The studio provides a visual preview. The assets have not been validated against physical patterns or individual measurements. Customer policies and shop terms are project drafts.
+The configured Supabase hostname did not resolve during this session. Migration 008 was not applied remotely. Live sign-in, OAuth callbacks, password recovery, cross-device persistence, hosted AI replies and public deployment still require verification. No gateway, automated refunds, courier integration or bulk email delivery is included. Staff record shipment and cash status manually. An approved return does not trigger a financial transfer. The studio provides a visual preview. The assets have not been validated against physical patterns or individual measurements. Customer policies and shop terms are project drafts.
 
 ## Suggested presentation structure
 

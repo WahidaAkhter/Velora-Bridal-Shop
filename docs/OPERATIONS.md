@@ -60,7 +60,7 @@ update public.profiles set role = 'admin' where id = '<staff-uuid>'::uuid;
 - `npm test` runs isolated PostgreSQL migrations and workflow checks plus GLB parsing and recommendation tests. No hosted data is modified.
 - `npm run lint -- --quiet` checks error-level findings. Run without --quiet for warnings.
 - For browser fixtures, set the two public database variables before building. A disposable value such as https://fixture.supabase.co and a nonempty dummy publishable key works for these intercepted requests. Run `npm run build`, start Express with PORT=5098, and run `npm run test:browser` in another terminal. Chrome must be installed. The test intercepts external requests, including Supabase. Set CAPTURE=true for screenshots in .taste-skill.
-- The workflow in [.github/workflows](../.github/workflows/boutique.yml) repeats these checks in CI. Confirm the remote run separately.
+- The workflow in [.github/workflows](../.github/workflows/boutique.yml) repeats these checks in CI. The [implementation run](https://github.com/WahidaAkhter/Velora-Bridal-Shop/actions/runs/49491162267) passed on GitHub.
 
 ## Acceptance checks requiring a connected staging project
 
