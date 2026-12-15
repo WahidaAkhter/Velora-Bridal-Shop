@@ -102,7 +102,7 @@ export const ProductDetailPage = () => {
 
   const safeImgIndex = activeImgIndex < productImages.length ? activeImgIndex : 0;
   const activeImageSrc = productImages[safeImgIndex] || productImages[0];
-  const activeVariant = selectedVariant || variants[0];
+  const activeVariant = variants.find(v=>v.id===selectedVariant?.id) || variants[0];
 
   const combinedReviews = [
     ...(customReviews[product.id] || []),
@@ -152,7 +152,7 @@ export const ProductDetailPage = () => {
     setTimeout(() => setAddedFeedback(false), 1800);
   };
 
-  const handleAddReview = (e) => {
+  const handleAddReview = async (e) => {
     e.preventDefault();
     if (!newReviewComment.trim() || !newReviewName.trim()) return;
     const created = {
@@ -165,12 +165,11 @@ export const ProductDetailPage = () => {
       rating: Number(newReviewRating),
       date: 'Just now',
       comment: newReviewComment.trim(),
-      verified: true
+      verified: false
     };
-    addProductReview(product.id, created);
+    if(!await addProductReview(product.id, created))return;
     setIsAddingReview(false);
     setNewReviewComment('');
-    if (showToast) showToast('Thank you! Your atelier review has been published.');
   };
 
   const specEntries = [
@@ -460,6 +459,15 @@ export const ProductDetailPage = () => {
               )}
             </div>
 
+            {product.category !== 'accessories' && (
+              <Link
+                className="pdp-style-gown-link"
+                to={`/gown-studio?gown=${encodeURIComponent(product.slug || product.name || product.id)}`}
+              >
+                <Sparkles size={15} /> Style this gown in the Atelier
+              </Link>
+            )}
+
             {/* Atelier Service Promises */}
             <div className="pdp-atelier-promises">
               <button
@@ -606,7 +614,7 @@ export const ProductDetailPage = () => {
                 <div className="reviews-header-bar">
                   <div>
                     <strong>{product.rating || '5.0'} out of 5 stars</strong>
-                    <p className="text-muted">Based on {combinedReviews.length} verified bride reviews</p>
+                    <p className="text-muted">Based on {combinedReviews.length} reviews</p>
                   </div>
                   <button
                     type="button"

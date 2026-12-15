@@ -97,6 +97,10 @@ export function mapRowToProduct(row) {
   if (row.colorways != null) product.colorways = row.colorways;
   if (row.timeline != null) product.timeline = row.timeline;
 
+  if(variants){
+    product.stock=variants.reduce((sum,v)=>sum+(v.stock||0),0)
+    product.price=Math.min(...variants.map(v=>v.price))
+  }
   return product;
 }
 
@@ -132,7 +136,7 @@ export async function getProducts() {
         .range(from, from + pageSize - 1);
 
       try {
-        query = query.order('sort_order', { ascending: true });
+        query = query.order('sort_order', { ascending: true }).order('id');
       } catch {
         // Fallback if sort_order migration not yet applied
       }

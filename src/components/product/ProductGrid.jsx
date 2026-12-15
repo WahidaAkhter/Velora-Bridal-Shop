@@ -523,7 +523,7 @@ export const ProductGrid = () => {
 
       {/* 4. Four-Column Editorial Grid */}
       {isProductsLoading && catalog.length === 0 ? (
-        <div className="velora-grid-4" style={{ opacity: 0.6 }}>
+        <div className="velora-grid-4" role="status" aria-label="Loading bridal collection" style={{ opacity: 0.6 }}>
           {[...Array(8)].map((_, idx) => (
             <div key={idx} className="velora-gown-card" style={{ pointerEvents: 'none' }}>
               <div className="velora-gown-media" style={{ background: '#EDE8E3', minHeight: '380px' }} />
@@ -548,7 +548,7 @@ export const ProductGrid = () => {
                 role="button"
                 aria-label={`View ${gown.name} wedding gown details`}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') setSelectedProduct(gown);
+                  if(e.target===e.currentTarget && ['Enter',' '].includes(e.key)){e.preventDefault();setSelectedProduct(gown)}
                 }}
               >
                 {/* Image Media Box (Aspect Ratio 3/4) */}

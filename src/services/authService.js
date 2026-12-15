@@ -328,7 +328,7 @@ export async function mergeWishlistOnAuth(userId, localWishlistIds = []) {
     console.warn('[VELORA Auth] Wishlist merge error:', err);
   }
 
-  return isTouched && Array.isArray(localWishlistIds) ? localWishlistIds : [];
+  return Array.isArray(localWishlistIds) ? localWishlistIds : [];
 }
 
 export default {

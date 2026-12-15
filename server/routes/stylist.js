@@ -87,7 +87,9 @@ router.post('/chat', async (req, res) => {
       .slice(0, asksAboutDresses ? 5 : 0)
       .map(({ gown }) => gown);
     const siteContext = {};
-    if (asksAboutDresses) siteContext.matchingGowns = relevantCatalog;
+    if(Array.isArray(req.body.matches)){
+      siteContext.matchingGowns=req.body.matches.slice(0,3).map(m=>({name:String(m?.name).slice(0,90),priceUSD:Number(m?.price),shape:String(m?.shape||'').slice(0,60),fabric:String(m?.fabric||'').slice(0,60),option:String(m?.option||'').slice(0,80)}))
+    }else if (asksAboutDresses) siteContext.matchingGowns = relevantCatalog;
     if (asksAboutQuickShip) {
       siteContext.quickShipStyles = (db.quickShip?.products || []).slice(0, 5).map(({ name, shape, fabric, price }) => ({ name, shape, fabric, price }));
       if (db.channels) siteContext.shipping = { freeShippingThreshold: db.channels.freeShippingThreshold, currencies: db.channels.currencies };

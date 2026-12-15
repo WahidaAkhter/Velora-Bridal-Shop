@@ -1,0 +1,335 @@
+.desk {
+  width: 100%;
+  min-width: 0;
+  max-width: 1280px;
+  margin: auto;
+  padding: 24px clamp(16px, 4vw, 56px) 80px;
+  background: #fff;
+  min-height: 100vh;
+  color: #201f1e;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.desk header,
+.desk-line,
+.desk nav,
+.order-steps,
+.account-edit form,
+.care-links,
+.letters,
+.studio-order {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.desk header a {
+  font:
+    24px Georgia,
+    serif;
+  letter-spacing: 0.12em;
+  color: inherit;
+}
+.desk header button,
+.desk h1 + button {
+  margin-left: auto;
+}
+.desk h1 {
+  font: 600 24px/1.3 system-ui;
+  margin: 24px 0;
+}
+.desk h2 {
+  font: 600 17px/1.4 system-ui;
+  margin-bottom: 14px;
+}
+.desk button,
+.desk input,
+.desk select,
+.account-edit input,
+.letters input,
+.studio-order select,
+.studio-order button,
+.stylist-pick button {
+  background: white;
+  color: #232120;
+  border: 1px solid #ccc9c6;
+  border-radius: 6px;
+  font: inherit;
+  padding: 8px 12px;
+  max-width: 100%;
+  min-height: 38px;
+}
+.desk button {
+  cursor: pointer;
+}
+.desk button:hover,
+.desk button:focus-visible {
+  background: #f4f3f1;
+}
+.desk button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.desk .solid,
+.studio-order button,
+.stylist-pick button {
+  background: #201f1e;
+  color: white;
+}
+.desk .solid:hover {
+  background: #393939;
+}
+.desk nav {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  border-bottom: 1px solid #dedede;
+  margin-top: 24px;
+}
+.desk nav button,
+.desk-stats button,
+.desk button.desk-line {
+  border: 0;
+  border-radius: 0;
+  padding: 10px 2px;
+}
+.desk nav [aria-current] {
+  border-bottom: 2px solid #222;
+}
+.desk-stats,
+.desk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.desk-stats button {
+  text-align: left;
+  padding: 18px;
+  color: #565452;
+}
+.desk-stats strong {
+  display: block;
+  color: #111;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+.desk-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 20px;
+  gap: 1px;
+  background: #dedede;
+}
+.desk-grid section {
+  background: #fff;
+  min-width: 0;
+  padding: 22px;
+}
+.desk-line {
+  justify-content: space-between;
+  width: 100%;
+}
+.desk-grid p {
+  margin: 12px 0;
+}
+.desk-bar {
+  display: grid;
+  grid-template-columns: 68px 1fr 105px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+}
+.desk-bar span {
+  height: 10px;
+  background: #1d5fbf;
+}
+.desk-bar b,
+.desk article > :nth-child(3) {
+  text-align: right;
+}
+.desk article {
+  display: grid;
+  grid-template-columns: 2fr 1.1fr 1fr 1.4fr;
+  gap: 18px;
+  align-items: center;
+  padding: 15px 0;
+  border-bottom: 1px solid #e7e7e7;
+  overflow-wrap: anywhere;
+}
+.desk article > :last-child {
+  text-align: right;
+}
+.desk article button {
+  margin: 3px;
+}
+.desk article p,
+.desk small {
+  font-size: 13px;
+  color: #605e5b;
+}
+.desk article img,
+.stylist-pick img {
+  width: 42px;
+  height: 56px;
+  object-fit: cover;
+  float: left;
+  margin-right: 10px;
+}
+.desk dialog {
+  margin: auto;
+  border: none;
+  padding: 28px;
+  border-radius: 8px;
+  width: min(430px, 94vw);
+  max-height: 88dvh;
+  color: inherit;
+}
+.desk dialog::backdrop {
+  background: #201f1e66;
+}
+.desk dialog label,
+.account-edit label {
+  display: block;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.desk dialog :is(input, select):not([type='checkbox']),
+.account-edit input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.desk [role='alert'] {
+  padding: 16px;
+  color: #8b263e;
+}
+.account-edit {
+  margin: 12px 0;
+}
+.account-edit summary,
+.desk summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.order-steps {
+  list-style: none;
+  text-transform: capitalize;
+  margin: 14px 0;
+  font-size: 13px;
+}
+.order-steps [aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.letters,
+.care-links {
+  margin: 22px auto;
+  font-size: 14px;
+}
+.letters button,
+.care-links a {
+  text-decoration: underline;
+  color: inherit;
+}
+.care-page {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 64px 20px 120px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.care-page h1 {
+  font-size: clamp(32px, 6vw, 54px);
+}
+.care-page h2 {
+  margin-top: 30px;
+  font-size: 24px;
+}
+.studio-order {
+  padding: 20px 5%;
+  background: #f4f3f1;
+  font-size: 14px;
+}
+.stylist-pick {
+  margin: 12px 0;
+  min-height: 62px;
+  font-size: 13px;
+}
+.stylist-pick button {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+:where(button, a, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid #83503e;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .desk-stats,
+  .desk article {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .desk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-stats strong {
+    font-size: 19px;
+  }
+  .desk article > :nth-child(3) {
+    text-align: left;
+  }
+  .desk article > :nth-child(2) {
+    text-align: right;
+  }
+  .desk article > :first-child {
+    grid-column: 1/-1;
+  }
+  .desk article > :last-child {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .desk input[type='search'] {
+    width: 100%;
+  }
+  .desk-grid section {
+    padding: 15px;
+  }
+  .desk button,
+  .studio-order button,
+  .account-edit button {
+    min-height: 44px;
+  }
+  .order-card-footer,
+  .order-actions,
+  .account-hero-card {
+    flex-wrap: wrap;
+  }
+  .letters input {
+    width: 100%;
+  }
+}
+@media print {
+  body:has(.order-receipt-modal) .app-main-layout > :not(:has(.order-receipt-modal)),
+  .order-receipt-modal button {
+    display: none !important;
+  }
+  body:has(.order-receipt-modal),
+  .app-main-layout .modal-backdrop-overlay:has(.order-receipt-modal),
+  .app-main-layout .order-receipt-modal {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    display: block !important;
+  }
+  .receipt-item-row {
+    break-inside: avoid;
+  }
+}

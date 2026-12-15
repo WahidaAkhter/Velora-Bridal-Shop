@@ -1,5 +1,5 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
+
 import {
   X,
   Printer,
@@ -9,8 +9,14 @@ import {
 } from 'lucide-react';
 
 export const OrderConfirmationModal = ({ order, onClose }) => {
-  const { formatPrice } = useApp();
+  const formatPrice=value=>new Intl.NumberFormat('en-US',{currency:'USD',style:'currency'}).format(value)
 
+  React.useEffect(()=>{
+    const previous=document.activeElement
+    const close=document.querySelector('.order-receipt-modal .modal-close-btn')
+    close?.focus()
+    return ()=>previous?.focus()
+  },[])
   if (!order) return null;
 
   const handlePrint = () => {
@@ -20,10 +26,10 @@ export const OrderConfirmationModal = ({ order, onClose }) => {
   return (
     <div className="modal-backdrop-overlay" onClick={onClose}>
       <div
-        className="order-receipt-modal glass-panel animate-fade-in"
+        role="dialog" aria-modal="true" aria-label="Order invoice" className="order-receipt-modal glass-panel animate-fade-in"
         onClick={e => e.stopPropagation()}
       >
-        <button className="modal-close-btn" onClick={onClose}>
+        <button aria-label="Close receipt" className="modal-close-btn" onClick={onClose}>
           <X size={20} />
         </button>
 
@@ -32,7 +38,7 @@ export const OrderConfirmationModal = ({ order, onClose }) => {
           <div className="success-icon-badge">
             <CheckCircle2 size={36} className="text-success" />
           </div>
-          <h2>Order Receipt & Details</h2>
+          <h2>VELORA · Invoice</h2>
           <p className="text-muted">Order ID: <strong>#{order.orderNumber || order.id}</strong> • Placed on {order.date}</p>
         </div>
 
@@ -41,41 +47,21 @@ export const OrderConfirmationModal = ({ order, onClose }) => {
           <div className="tracking-header-row">
             <div>
               <span className="text-xs text-muted block">CARRIER TRACKING</span>
-              <strong>{order.carrier} — {order.trackingNumber}</strong>
+              <strong>{order.trackingNumber?order.carrier+' · '+order.trackingNumber:'No shipment yet'}</strong>
             </div>
             <span className="badge badge-success">{order.status}</span>
           </div>
 
-          <div className="progress-timeline-bar mt-4">
-            <div className="timeline-step completed">
-              <div className="step-dot" />
-              <span>Order Placed</span>
-            </div>
-            <div className="timeline-line completed" />
-            <div className="timeline-step completed">
-              <div className="step-dot" />
-              <span>Processing</span>
-            </div>
-            <div className="timeline-line completed" />
-            <div className="timeline-step active">
-              <div className="step-dot" />
-              <span>In Transit</span>
-            </div>
-            <div className="timeline-line" />
-            <div className="timeline-step">
-              <div className="step-dot" />
-              <span>Delivered</span>
-            </div>
-          </div>
+          {order.status!=='cancelled'&&<ol className="order-steps">{['pending','confirmed','in_production','shipped','delivered'].map(step=><li key={step} aria-current={step===order.status?'step':undefined}>{step.replace('_',' ')}</li>)}</ol>}
+          {order.return_status&&<p>Return · {order.return_status}</p>}
         </div>
-
         {/* Itemized Order Table */}
         <div className="receipt-items-section mt-4">
           <h4>Order Items ({order.items.length})</h4>
           <div className="receipt-items-table">
             {order.items.map((item, idx) => (
               <div key={idx} className="receipt-item-row">
-                <img src={item.image} alt={item.name} />
+                <img src={item.image} alt="" onError={e=>{e.currentTarget.hidden=true}} />
                 <div className="item-meta">
                   <strong>{item.name}</strong>
                   <span className="text-muted text-sm">{item.variantName}</span>
@@ -99,7 +85,7 @@ export const OrderConfirmationModal = ({ order, onClose }) => {
             </div>
             <p>{order.shippingAddress.firstName} {order.shippingAddress.lastName}</p>
             <p>{order.shippingAddress.street}</p>
-            <p>{order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zip}</p>
+            <p>{order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zip} {order.shippingAddress.country}</p>
           </div>
 
           <div className="receipt-block">
@@ -108,7 +94,7 @@ export const OrderConfirmationModal = ({ order, onClose }) => {
             </div>
             <p>{order.paymentMethod}</p>
             <span className="badge badge-primary mt-1">
-              Status: {order.paymentStatus === 'pending_cod' ? 'Pending (COD)' : 'Paid'}
+              Status: {order.paymentStatus === 'pending_cod' ? 'Pending (COD)' : order.paymentStatus}
             </span>
           </div>
 
@@ -148,7 +134,7 @@ export const OrderConfirmationModal = ({ order, onClose }) => {
         {/* Action Buttons */}
         <div className="receipt-actions-row mt-6">
           <button className="btn btn-outline" onClick={handlePrint}>
-            <Printer size={16} /> Print Receipt
+            <Printer size={16} /> Print / Save PDF
           </button>
           <button className="btn btn-primary" onClick={onClose}>
             Close

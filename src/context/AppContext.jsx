@@ -10,16 +10,23 @@ import {
   signUpUser,
   signOutUser,
   fetchUserProfile,
-  mergeWishlistOnAuth
+  mergeWishlistOnAuth,
 } from '../services/authService';
-import { VOUCHERS, INITIAL_USER } from '../data/vouchers';
+import { INITIAL_USER } from '../data/vouchers';
 import { CURRENCIES, FREE_SHIPPING_THRESHOLD, TAX_RATE } from '../data/channels';
 import { routeFor, viewFor, accountTabFor, productFor, toProductSlug } from '../routes/routeMap';
 import {
-  createOrder as apiCreateOrder,
-  bookAppointment as apiBookAppointment,
-  submitProductReview as apiSubmitReview
-} from '../services/api';
+  unwrap,
+  rpc,
+  feedback,
+  orderView,
+  fittingView,
+  addressView,
+  ownerRows,
+  persist,
+  readSection,
+  checkout,
+} from '../services/boutique';
 
 const AppContext = createContext();
 
@@ -42,7 +49,7 @@ const sanitizeWishlistIds = (rawIds) => {
   if (!Array.isArray(rawIds)) return [];
   const catalogList = getCatalog();
   if (!Array.isArray(catalogList) || catalogList.length === 0) return [];
-  const validIdSet = new Set(catalogList.filter(p => p && p.id).map(p => p.id));
+  const validIdSet = new Set(catalogList.filter((p) => p && p.id).map((p) => p.id));
   const seen = new Set();
   const clean = [];
   for (const id of rawIds) {
@@ -69,7 +76,7 @@ const recordWishlistPick = (productId, isAdding) => {
         picks.push(productId);
       }
     } else {
-      picks = picks.filter(id => id !== productId);
+      picks = picks.filter((id) => id !== productId);
     }
     localStorage.setItem(WISHLIST_PICKS_KEY, JSON.stringify(picks));
   } catch {
@@ -80,7 +87,7 @@ const recordWishlistPick = (productId, isAdding) => {
 // Checks if an array consists only of legacy default IDs (e.g. ['prod-1'], ['prod-2'], ['prod-1', 'prod-2'])
 const isLegacyDefaultWishlist = (ids) => {
   if (!Array.isArray(ids) || ids.length === 0) return false;
-  return ids.every(id => LEGACY_DEFAULT_WISHLIST.includes(id));
+  return ids.every((id) => LEGACY_DEFAULT_WISHLIST.includes(id));
 };
 
 // Initializes the wishlist state with safe cleanup of legacy default gowns
@@ -118,7 +125,7 @@ const getInitialWishlist = () => {
         return [];
       }
       // If guest has picks, return only those picks
-      const validPicks = parsed.filter(id => picks.includes(id));
+      const validPicks = parsed.filter((id) => picks.includes(id));
       if (validPicks.length === 0) {
         localStorage.removeItem(WISHLIST_STORAGE_KEY);
         return [];
@@ -135,9 +142,9 @@ const getInitialWishlist = () => {
 // Detects legacy hardcoded default cart items (LISSY and WARD from template seed)
 const isLegacyDefaultCart = (items) => {
   if (!Array.isArray(items) || items.length === 0) return false;
-  return items.every(i =>
-    (i?.id === 'cart-1' && i?.productId === 'prod-1') ||
-    (i?.id === 'cart-2' && i?.productId === 'prod-3')
+  return items.every(
+    (i) =>
+      (i?.id === 'cart-1' && i?.productId === 'prod-1') || (i?.id === 'cart-2' && i?.productId === 'prod-3'),
   );
 };
 
@@ -159,36 +166,20 @@ const getInitialCart = () => {
   }
 };
 
-// Sanitizes user addresses to purge legacy template seeds ('addr-1', 'addr-2')
-const sanitizeAddresses = (raw) => {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((a) => a && a.id !== 'addr-1' && a.id !== 'addr-2');
-};
-
-// Sanitizes user appointments to purge legacy template seeds ('apt-101')
-const sanitizeAppointments = (raw) => {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((a) => a && a.id !== 'apt-101');
-};
-
-// Sanitizes user orders to purge legacy template seeds ('SLR-89241', 'SLR-77402')
-const sanitizeOrders = (raw) => {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((o) => o && o.id !== 'SLR-89241' && o.id !== 'SLR-77402');
-};
-
 export const AppProvider = ({ children }) => {
   // Catalog store subscription & Supabase loading
   const catalog = useCatalog();
-  const [isProductsLoading, setIsProductsLoading] = useState(false);
+  const [isProductsLoading, setIsProductsLoading] = useState(isSupabaseConfigured);
   const [productsError, setProductsError] = useState(null);
 
+  const catalogLoad = useRef(null);
   const loadProducts = useCallback(async () => {
     if (!isSupabaseConfigured) return;
     setIsProductsLoading(true);
     setProductsError(null);
     try {
-      const res = await getProducts();
+      catalogLoad.current = getProducts();
+      const res = await catalogLoad.current;
       if (!res.success && res.error) {
         setProductsError(res.error);
       }
@@ -214,7 +205,7 @@ export const AppProvider = ({ children }) => {
 
   // Channel / currency
   const [currencyCode, setCurrencyCode] = useState(() => localStorage.getItem('aura_currency') || 'USD');
-  const currency = CURRENCIES.find(c => c.code === currencyCode) || CURRENCIES[0];
+  const currency = CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0];
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -230,16 +221,19 @@ export const AppProvider = ({ children }) => {
     }
   }, [location.pathname, location.search]);
 
-  const goBack = useCallback((fallbackPath = '/') => {
-    if (
-      navStackRef.current.length > 1 ||
-      (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0)
-    ) {
-      navigate(-1);
-    } else {
-      navigate(fallbackPath || '/');
-    }
-  }, [navigate]);
+  const goBack = useCallback(
+    (fallbackPath = '/') => {
+      if (
+        navStackRef.current.length > 1 ||
+        (typeof window !== 'undefined' && (window.history.state?.idx ?? 0) > 0)
+      ) {
+        navigate(-1);
+      } else {
+        navigate(fallbackPath || '/');
+      }
+    },
+    [navigate],
+  );
 
   // Navigation: derived from current location via viewFor
   const currentView = viewFor(location.pathname, location.search);
@@ -247,14 +241,20 @@ export const AppProvider = ({ children }) => {
   const [internalAccountTab, setInternalAccountTab] = useState('overview');
   const accountTab = pathAccountTab || internalAccountTab;
 
-  const setCurrentView = useCallback((view) => {
-    navigate(routeFor(view));
-  }, [navigate]);
+  const setCurrentView = useCallback(
+    (view) => {
+      navigate(routeFor(view));
+    },
+    [navigate],
+  );
 
-  const setAccountTab = useCallback((tab) => {
-    setInternalAccountTab(tab);
-    navigate(routeFor('account', { accountTab: tab }));
-  }, [navigate]);
+  const setAccountTab = useCallback(
+    (tab) => {
+      setInternalAccountTab(tab);
+      navigate(routeFor('account', { accountTab: tab }));
+    },
+    [navigate],
+  );
 
   // Filters
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -266,23 +266,27 @@ export const AppProvider = ({ children }) => {
 
   // Product detail page resolution
   const routeProduct = productFor(location.pathname);
-  const stateProduct = currentView === 'product-detail' ? (location.state?.product || null) : null;
+  const stateProduct = currentView === 'product-detail' ? location.state?.product || null : null;
   const [internalSelectedProduct, setInternalSelectedProduct] = useState(null);
-  const selectedProduct = routeProduct || stateProduct || (currentView === 'product-detail' ? internalSelectedProduct : null);
+  const selectedProduct =
+    routeProduct || stateProduct || (currentView === 'product-detail' ? internalSelectedProduct : null);
 
-  const setSelectedProduct = useCallback((product) => {
-    if (product) {
-      setInternalSelectedProduct(product);
-      const slug = toProductSlug(product);
-      const target = slug ? `/dresses/${slug}` : '/dresses';
-      navigate(target, { state: { fromInternal: true, product } });
-    } else {
-      setInternalSelectedProduct(null);
-      if (location.pathname.startsWith('/dresses/') && location.pathname !== '/dresses') {
-        goBack('/dresses');
+  const setSelectedProduct = useCallback(
+    (product) => {
+      if (product) {
+        setInternalSelectedProduct(product);
+        const slug = toProductSlug(product);
+        const target = slug ? `/dresses/${slug}` : '/dresses';
+        navigate(target, { state: { fromInternal: true, product } });
+      } else {
+        setInternalSelectedProduct(null);
+        if (location.pathname.startsWith('/dresses/') && location.pathname !== '/dresses') {
+          goBack('/dresses');
+        }
       }
-    }
-  }, [location.pathname, navigate, goBack]);
+    },
+    [location.pathname, navigate, goBack],
+  );
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -298,6 +302,15 @@ export const AppProvider = ({ children }) => {
   // Cart
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState(getInitialCart);
+  useEffect(() => {
+    setCartItems((current) =>
+      current.map((row) => {
+        const product = catalog.find((p) => p.id === row.productId);
+        const variant = product?.variants?.find((v) => v.id === row.variant?.id);
+        return variant ? { ...row, product, variant } : row;
+      }),
+    );
+  }, [catalog]);
 
   const [wishlist, setWishlist] = useState(getInitialWishlist);
   const wishlistRef = useRef(wishlist);
@@ -312,30 +325,15 @@ export const AppProvider = ({ children }) => {
     id: 'std',
     name: 'Standard Express Shipping',
     time: '2 - 4 Business Days',
-    cost: 5.0
+    cost: 5.0,
   });
 
-  const [user, setUser] = useState(() => {
-    const saved = loadJSON('aura_user', null);
-    if (!saved) return INITIAL_USER;
-    const cleanEmail = saved.email === 'eleanor.vance@example.com' ? '' : (saved.email || '');
-    return {
-      ...INITIAL_USER,
-      ...saved,
-      name: saved.name || INITIAL_USER.name || 'VIP Bride',
-      email: cleanEmail,
-      phone: saved.phone || INITIAL_USER.phone || '+1 (555) 000-0000',
-      role: saved.role || INITIAL_USER.role || 'customer',
-      membershipTier: saved.membershipTier || INITIAL_USER.membershipTier || 'VELORA VIP Club',
-      orders: sanitizeOrders(saved.orders),
-      addresses: sanitizeAddresses(saved.addresses),
-      appointments: sanitizeAppointments(saved.appointments),
-      giftCards: Array.isArray(saved.giftCards) ? saved.giftCards : []
-    };
-  });
+  const [user, setUser] = useState(INITIAL_USER);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [cartOwner, setCartOwner] = useState(null);
+  const [restoringBag, setRestoringBag] = useState(Boolean(supabase));
+  const identity = useRef(null);
 
-  // Authentication State
-  const [isLoggedIn, setIsLoggedIn] = useState(() => loadJSON('velora_logged_in', false));
   const [tier, setTier] = useState(null);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -364,7 +362,7 @@ export const AppProvider = ({ children }) => {
   }, [location.pathname, navigate]);
 
   // Custom Product Reviews State
-  const [customReviews, setCustomReviews] = useState(() => loadJSON('velora_custom_reviews', {}));
+  const [customReviews, setCustomReviews] = useState({});
 
   const [selectedOrderDetails, setSelectedOrderDetails] = useState(null);
   const [toast, setToast] = useState(null);
@@ -372,7 +370,7 @@ export const AppProvider = ({ children }) => {
   const showToast = useCallback((message, type = 'success') => {
     const id = Date.now();
     setToast({ id, message, type });
-    setTimeout(() => setToast(prev => (prev?.id === id ? null : prev)), 3200);
+    setTimeout(() => setToast((prev) => (prev?.id === id ? null : prev)), 3200);
   }, []);
 
   // Persistence
@@ -382,12 +380,24 @@ export const AppProvider = ({ children }) => {
   }, [isDark]);
   useEffect(() => localStorage.setItem('aura_currency', currencyCode), [currencyCode]);
   useEffect(() => {
-    if (cartItems.length === 0) {
+    if (cartOwner && cartOwner === user.id) {
       localStorage.removeItem('aura_cart');
-    } else {
-      localStorage.setItem('aura_cart', JSON.stringify(cartItems));
+      persist(
+        cartOwner,
+        'cart',
+        cartItems.map(({ productId, variant, quantity, id, look }) => ({
+          productId,
+          variantId: variant.id,
+          quantity,
+          id,
+          look,
+        })),
+      ).catch(() => showToast('Bag changes could not sync.', 'error'));
+    } else if (!user.id) {
+      if (cartItems.length) localStorage.setItem('aura_cart', JSON.stringify(cartItems));
+      else localStorage.removeItem('aura_cart');
     }
-  }, [cartItems]);
+  }, [cartItems, cartOwner, user.id]);
   useEffect(() => {
     const clean = sanitizeWishlistIds(wishlist);
     if (clean.length !== wishlist.length) {
@@ -400,17 +410,19 @@ export const AppProvider = ({ children }) => {
       localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(toSave));
     }
   }, [wishlist, catalog, isLoggedIn]);
-  useEffect(() => localStorage.setItem('aura_user', JSON.stringify(user)), [user]);
+  useEffect(() => {
+    localStorage.removeItem('aura_user');
+  }, []);
   useEffect(() => localStorage.setItem('aura_recent', JSON.stringify(recentlyViewed)), [recentlyViewed]);
 
   // Track recently viewed whenever a product is opened
   useEffect(() => {
     const opened = selectedProduct || quickViewProduct;
     if (!opened) return;
-    setRecentlyViewed(prev => [opened.id, ...prev.filter(id => id !== opened.id)].slice(0, 8));
+    setRecentlyViewed((prev) => [opened.id, ...prev.filter((id) => id !== opened.id)].slice(0, 8));
   }, [selectedProduct, quickViewProduct]);
 
-  const toggleTheme = () => setIsDark(prev => !prev);
+  const toggleTheme = () => setIsDark((prev) => !prev);
 
   // Price formatting in the active channel currency (input is always USD)
   const formatPrice = useCallback(
@@ -419,36 +431,42 @@ export const AppProvider = ({ children }) => {
       return new Intl.NumberFormat(currency.locale, {
         style: 'currency',
         currency: currency.code,
-        maximumFractionDigits: currency.code === 'BDT' ? 0 : 2
+        maximumFractionDigits: currency.code === 'BDT' ? 0 : 2,
       }).format(value);
     },
-    [currency]
+    [currency],
   );
 
   // Cart helpers
-  const addToCart = (product, variant = null, quantity = 1) => {
+  const addToCart = (product, variant = null, quantity = 1, look) => {
     const defaultVariant = {
       id: `${product.id}-default`,
       name: 'Standard Atelier Sizing',
       price: product.price || 0,
-      stock: product.stock ?? 10
+      stock: product.stock ?? 10,
     };
-    const selectedVar = variant || (product.variants && product.variants.length > 0 ? product.variants[0] : defaultVariant);
-    const existing = cartItems.find(i => i.productId === product.id && i.variant?.id === selectedVar.id);
+    const selectedVar =
+      variant || (product.variants && product.variants.length > 0 ? product.variants[0] : defaultVariant);
+    const existing = cartItems.find(
+      (i) => i.productId === product.id && i.variant?.id === selectedVar.id && i.look === look,
+    );
+    if ((existing?.quantity || 0) + quantity > (selectedVar.stock ?? Infinity))
+      return showToast('No more stock for this option.', 'warning');
     if (existing) {
-      setCartItems(prev =>
-        prev.map(i => (i.id === existing.id ? { ...i, quantity: i.quantity + quantity } : i))
+      setCartItems((prev) =>
+        prev.map((i) => (i.id === existing.id ? { ...i, quantity: i.quantity + quantity } : i)),
       );
     } else {
-      setCartItems(prev => [
+      setCartItems((prev) => [
         ...prev,
         {
           id: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           productId: product.id,
           product,
           variant: selectedVar,
-          quantity
-        }
+          look,
+          quantity,
+        },
       ]);
     }
     showToast(`Added "${product.name}" to cart!`);
@@ -456,13 +474,13 @@ export const AppProvider = ({ children }) => {
   };
 
   const removeFromCart = (cartItemId) => {
-    setCartItems(prev => prev.filter(i => i.id !== cartItemId));
+    setCartItems((prev) => prev.filter((i) => i.id !== cartItemId));
     showToast('Item removed from cart', 'info');
   };
 
   const updateCartQuantity = (cartItemId, newQty) => {
     if (newQty <= 0) return removeFromCart(cartItemId);
-    setCartItems(prev => prev.map(i => (i.id === cartItemId ? { ...i, quantity: newQty } : i)));
+    setCartItems((prev) => prev.map((i) => (i.id === cartItemId ? { ...i, quantity: newQty } : i)));
   };
 
   const clearCart = () => {
@@ -472,7 +490,7 @@ export const AppProvider = ({ children }) => {
   };
 
   const toggleWishlist = (productId) => {
-    const item = catalog.find(p => p.id === productId);
+    const item = catalog.find((p) => p.id === productId);
     if (!item) return;
 
     try {
@@ -482,27 +500,34 @@ export const AppProvider = ({ children }) => {
     }
 
     const isAdding = !wishlist.includes(productId);
-    recordWishlistPick(productId, isAdding);
+    if (!user.id) recordWishlistPick(productId, isAdding);
 
     if (!isAdding) {
-      setWishlist(prev => prev.filter(id => id !== productId));
+      setWishlist((prev) => prev.filter((id) => id !== productId));
       showToast('Removed from wishlist', 'info');
       if (supabase && user?.id) {
-        supabase
-          .from('wishlists')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('product_id', productId)
-          .catch(err => console.warn('[VELORA Auth] Wishlist delete error:', err));
+        unwrap(supabase.from('wishlists').delete().eq('user_id', user.id).eq('product_id', productId)).catch(
+          () => {
+            setWishlist(wishlist);
+            showToast('Wishlist change failed. Please retry.', 'error');
+          },
+        );
       }
     } else {
-      setWishlist(prev => sanitizeWishlistIds([...prev, productId]));
+      setWishlist((prev) => sanitizeWishlistIds([...prev, productId]));
       showToast(`Saved "${item.name}" to wishlist`);
       if (supabase && user?.id) {
-        supabase
-          .from('wishlists')
-          .upsert({ user_id: user.id, product_id: productId }, { onConflict: 'user_id, product_id', ignoreDuplicates: true })
-          .catch(err => console.warn('[VELORA Auth] Wishlist upsert error:', err));
+        unwrap(
+          supabase
+            .from('wishlists')
+            .upsert(
+              { user_id: user.id, product_id: productId },
+              { onConflict: 'user_id, product_id', ignoreDuplicates: true },
+            ),
+        ).catch(() => {
+          setWishlist(wishlist);
+          showToast('Wishlist change failed. Please retry.', 'error');
+        });
       }
     }
   };
@@ -512,20 +537,21 @@ export const AppProvider = ({ children }) => {
 
   const getShippingCost = () => {
     if (cartItems.length === 0) return 0;
-    if (appliedVoucher?.type === 'shipping') return 0;
+    if (appliedVoucher?.type === 'shipping' && getCartSubtotal() >= appliedVoucher.minSpend) return 0;
     if (shippingMethod.id === 'std' && getCartSubtotal() >= FREE_SHIPPING_THRESHOLD) return 0;
     return shippingMethod.cost;
   };
 
   const getVoucherDiscount = () => {
-    if (!appliedVoucher) return 0;
+    if (!appliedVoucher || getCartSubtotal() < appliedVoucher.minSpend) return 0;
     const subtotal = getCartSubtotal();
-    if (appliedVoucher.type === 'percentage') return (subtotal * appliedVoucher.value) / 100;
+    if (appliedVoucher.type === 'percentage') return Math.round(subtotal * appliedVoucher.value + 1e-7) / 100;
     if (appliedVoucher.type === 'fixed') return Math.min(subtotal, appliedVoucher.value);
     return 0; // shipping vouchers are handled in getShippingCost
   };
 
-  const getTax = () => Math.max(0, getCartSubtotal() - getVoucherDiscount()) * TAX_RATE;
+  const getTax = () =>
+    Math.round(Math.max(0, getCartSubtotal() - getVoucherDiscount()) * TAX_RATE * 100 + 1e-7) / 100;
 
   const getTotalBeforeGiftCard = () =>
     Math.max(0, getCartSubtotal() - getVoucherDiscount() + getShippingCost() + getTax());
@@ -533,7 +559,7 @@ export const AppProvider = ({ children }) => {
   const getGiftCardCredit = () => {
     if (isSupabaseConfigured) return 0;
     if (!appliedGiftCard) return 0;
-    const card = (user?.giftCards || []).find(g => g.code === appliedGiftCard);
+    const card = (user?.giftCards || []).find((g) => g.code === appliedGiftCard);
     if (!card) return 0;
     return Math.min(card.currentBalance, getTotalBeforeGiftCard());
   };
@@ -541,8 +567,13 @@ export const AppProvider = ({ children }) => {
   const getCartTotal = () => Math.max(0, getTotalBeforeGiftCard() - getGiftCardCredit());
 
   // Vouchers
-  const applyVoucherCode = (code) => {
-    const voucher = VOUCHERS.find(v => v.code === code.trim().toUpperCase());
+  const applyVoucherCode = async (code) => {
+    let voucher;
+    try {
+      voucher = await rpc('voucher_preview', { input_code: code });
+    } catch (e) {
+      return { success: false, message: feedback(e) };
+    }
     if (!voucher) return { success: false, message: 'Invalid promo code' };
     if (voucher.minSpend && getCartSubtotal() < voucher.minSpend) {
       const msg = `Minimum spend of ${formatPrice(voucher.minSpend)} required for ${voucher.code}`;
@@ -566,137 +597,115 @@ export const AppProvider = ({ children }) => {
       showToast(msg, 'warning');
       return { success: false, message: msg };
     }
-    const card = (user?.giftCards || []).find(g => g.code === code.trim().toUpperCase());
+    const card = (user?.giftCards || []).find((g) => g.code === code.trim().toUpperCase());
     if (!card) return { success: false, message: 'Gift card not found on your account' };
-    if (card.currentBalance <= 0) return { success: false, message: 'This gift card has no remaining balance' };
+    if (card.currentBalance <= 0)
+      return { success: false, message: 'This gift card has no remaining balance' };
     setAppliedGiftCard(card.code);
     showToast(`Gift card ${card.code} applied`);
     return { success: true };
   };
   const removeGiftCard = () => setAppliedGiftCard(null);
 
-  // Address book
-  const addAddress = (newAddr) => {
-    const addr = { ...newAddr, id: `addr-${Date.now()}` };
-    setUser(prev => ({
-      ...prev,
-      addresses: (prev?.addresses || [])
-        .map(a => (newAddr.isDefault ? { ...a, isDefault: false } : a))
-        .concat(addr)
-    }));
-    showToast('Address added to your address book!');
+  const perform = async (operation, message) => {
+    try {
+      await operation();
+      showToast(message);
+      return true;
+    } catch (e) {
+      showToast(feedback(e), 'error');
+      return false;
+    }
   };
-
-  const updateAddress = (addrId, updates) => {
-    setUser(prev => ({
-      ...prev,
-      addresses: (prev?.addresses || []).map(a => {
-        if (a.id === addrId) return { ...a, ...updates };
-        return updates.isDefault ? { ...a, isDefault: false } : a;
-      })
-    }));
-    showToast('Address updated');
+  const patchAccount = (id, fields) => setUser((prev) => (prev.id === id ? { ...prev, ...fields } : prev));
+  const refreshOrders = async (id) =>
+    patchAccount(id, { orders: (await ownerRows('orders', id, '*,order_items(*)')).map(orderView) });
+  const refreshFittings = async (id) =>
+    patchAccount(id, { appointments: (await ownerRows('appointments', id)).map(fittingView) });
+  const refreshAddresses = async (id) =>
+    patchAccount(id, { addresses: (await ownerRows('addresses', id)).map(addressView) });
+  const saveAddress = (aid, details, remove_entry = false) =>
+    perform(
+      async () => {
+        await rpc('save_address', { aid, details, remove_entry });
+        await refreshAddresses(user.id);
+      },
+      remove_entry ? 'Address removed' : 'Address saved',
+    );
+  const addAddress = (details) => saveAddress(null, details);
+  const updateAddress = (id, details) => saveAddress(id, details);
+  const deleteAddress = (id) => saveAddress(id, {}, true);
+  const setDefaultAddress = (id) =>
+    saveAddress(id, { ...user.addresses.find((a) => a.id === id), isDefault: true });
+  const saveProfile = (name, phone) =>
+    perform(async () => {
+      await unwrap(
+        supabase.from('profiles').update({ full_name: name, phone }).eq('id', user.id).select('id').single(),
+      );
+      patchAccount(user.id, { name, phone });
+    }, 'Profile updated');
+  const addAppointment = async (details) => {
+    const id = await rpc('book_fitting', { day: details.appointmentDate, slot: details.timeSlot, details });
+    if (user.id)
+      refreshFittings(user.id).catch(() => showToast('Refresh your account for the new booking.', 'info'));
+    return id;
   };
-
-  const deleteAddress = (addrId) => {
-    setUser(prev => {
-      const remaining = (prev?.addresses || []).filter(a => a.id !== addrId);
-      if (remaining.length && !remaining.some(a => a.isDefault)) remaining[0] = { ...remaining[0], isDefault: true };
-      return { ...prev, addresses: remaining };
-    });
-    showToast('Address removed', 'info');
-  };
-
-  const setDefaultAddress = (addrId) => {
-    setUser(prev => ({
-      ...prev,
-      addresses: (prev?.addresses || []).map(a => ({ ...a, isDefault: a.id === addrId }))
-    }));
-    showToast('Default address updated!');
-  };
-
-  // Appointments Management (Persistent)
-  const addAppointment = (aptData) => {
-    const newApt = {
-      id: `apt-${Date.now()}`,
-      service: aptData.service || 'Signature Bridal Gown Consultation',
-      appointmentDate: aptData.appointmentDate,
-      timeSlot: aptData.timeSlot || '11:00 AM',
-      weddingDate: aptData.weddingDate || 'TBD',
-      stylist: 'Chloe Laurent (Master Bridal Stylist)',
-      status: 'Confirmed',
-      location: 'VELORA Atelier, 123 Bridal Lane, New York, NY',
-      notes: aptData.notes || '',
-      createdAt: new Date().toISOString()
-    };
-    setUser(prev => ({
-      ...prev,
-      appointments: [newApt, ...(prev.appointments || [])]
-    }));
-    // Sync to Express Backend asynchronously
-    apiBookAppointment({
-      name: newApt.name,
-      email: newApt.email,
-      phone: newApt.phone,
-      service: newApt.service,
-      appointmentDate: newApt.appointmentDate,
-      timeSlot: newApt.timeSlot,
-      weddingDate: newApt.weddingDate,
-      stylist: newApt.stylist,
-      location: newApt.location,
-      notes: newApt.notes
-    }).catch(err => console.warn('Backend sync error (appointment):', err.message));
-    showToast('Your bridal appointment has been reserved!');
-    return newApt;
-  };
-
-  const cancelAppointment = (aptId) => {
-    setUser(prev => ({
-      ...prev,
-      appointments: (prev.appointments || []).map(a =>
-        a.id === aptId ? { ...a, status: 'Cancelled' } : a
-      )
-    }));
-    showToast('Appointment has been cancelled', 'info');
-  };
-
+  const cancelAppointment = (aid) =>
+    perform(async () => {
+      await rpc('close_fitting', { aid, outcome: 'Cancelled' });
+      await refreshFittings(user.id);
+    }, 'Reservation cancelled');
+  const changeOrder = (oid, action) =>
+    perform(async () => {
+      await rpc('manage_order', { oid, action });
+      await refreshOrders(user.id);
+      loadProducts();
+    }, 'Order updated');
   // Synchronizes authenticated Supabase user & public.profiles row with context
   const syncUserSession = useCallback(async (authUser) => {
-    if (!authUser) return;
-
-    const profile = await fetchUserProfile(authUser.id);
-
-    const realName = profile?.full_name || authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'VIP Bride';
-    const realPhone = profile?.phone || authUser.user_metadata?.phone || '+1 (555) 000-0000';
-    const role = profile?.role || 'customer';
-
-    setUser(prev => {
-      const base = prev || INITIAL_USER;
-      const updated = {
-        ...INITIAL_USER,
-        ...base,
-        id: authUser.id,
-        name: realName,
-        email: authUser.email || base.email,
-        phone: realPhone,
-        role,
-        membershipTier: role === 'admin' ? 'Master Atelier Admin' : (base.membershipTier || 'VELORA VIP Club'),
-        orders: sanitizeOrders(base.orders),
-        addresses: sanitizeAddresses(base.addresses),
-        appointments: sanitizeAppointments(base.appointments),
-        giftCards: Array.isArray(base.giftCards) ? base.giftCards : []
-      };
-      localStorage.setItem('aura_user', JSON.stringify(updated));
-      return updated;
+    if (!authUser || identity.current === authUser.id) return;
+    const id = authUser.id;
+    identity.current = id;
+    const profile = await fetchUserProfile(id);
+    if (identity.current !== id) return;
+    setUser({
+      ...INITIAL_USER,
+      id,
+      name: profile?.full_name || authUser.user_metadata?.full_name || authUser.email?.split('@')[0],
+      phone: profile?.phone || '',
+      email: authUser.email,
+      role: profile?.role || 'customer',
     });
-
+    Promise.all([refreshOrders(id), refreshFittings(id), refreshAddresses(id)]).catch(() =>
+      showToast('Some account details could not load. Refresh to retry.', 'warning'),
+    );
+    Promise.all([readSection(id, 'cart'), catalogLoad.current])
+      .then(([rows, loaded]) => {
+        if (!loaded?.fromDb) throw Error('No inventory');
+        if (identity.current !== id) return;
+        setCartItems((current) => {
+          const merged = [...current];
+          for (const row of rows || []) {
+            const product = getCatalog().find((p) => p.id === row.productId);
+            const variant = product?.variants?.find((v) => v.id === row.variantId);
+            if (variant && !merged.some((i) => i.variant.id === variant.id && i.look === row.look))
+              merged.push({ ...row, product, variant });
+          }
+          return merged;
+        });
+        setCartOwner(id);
+      })
+      .catch(() => showToast('Saved bag unavailable. Sync paused.', 'warning'))
+      .finally(() => {
+        if (identity.current === id) setRestoringBag(false);
+      });
     setIsLoggedIn(true);
     localStorage.setItem('velora_logged_in', 'true');
 
     // Merge any local picks and hydrate account wishlist from Supabase
     try {
       const mergedWishlist = await mergeWishlistOnAuth(authUser.id, wishlistRef.current);
-      if (Array.isArray(mergedWishlist)) {
+      if (identity.current === id && Array.isArray(mergedWishlist)) {
         setWishlist(sanitizeWishlistIds(mergedWishlist));
       }
     } catch (err) {
@@ -707,6 +716,7 @@ export const AppProvider = ({ children }) => {
     if (isSupabaseConfigured && supabase) {
       try {
         const { data: tierData, error: tierError } = await supabase.rpc('get_my_tier');
+        if (identity.current !== id) return;
         if (!tierError && tierData) {
           setTier(tierData);
         } else {
@@ -726,24 +736,34 @@ export const AppProvider = ({ children }) => {
     let isMounted = true;
 
     // 1. Restore active session on load
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (!isMounted) return;
-      if (session?.user) {
-        await syncUserSession(session.user);
-      } else {
-        setIsLoggedIn(false);
-        localStorage.removeItem('velora_logged_in');
-      }
-    }).catch(err => {
-      console.warn('[VELORA Auth] Error restoring session:', err);
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data: { session } }) => {
+        if (!isMounted) return;
+        if (session?.user) {
+          await syncUserSession(session.user);
+        } else {
+          setRestoringBag(false);
+          setIsLoggedIn(false);
+          localStorage.removeItem('velora_logged_in');
+        }
+      })
+      .catch((err) => {
+        setRestoringBag(false);
+        console.warn('[VELORA Auth] Error restoring session:', err);
+      });
 
     // 2. Subscribe to auth state updates
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
       if (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
         if (session?.user) {
-          await syncUserSession(session.user);
+          setTimeout(async () => {
+            const current = await supabase.auth.getSession();
+            if (isMounted && current.data.session?.user.id === session.user.id) syncUserSession(session.user);
+          }, 0);
 
           // Return trip from a Google OAuth redirect: close the modal, honour the pending destination
           try {
@@ -759,6 +779,10 @@ export const AppProvider = ({ children }) => {
           }
         }
       } else if (event === 'SIGNED_OUT') {
+        identity.current = null;
+        setRestoringBag(false);
+        setCartOwner(null);
+        setSelectedOrderDetails(null);
         setIsLoggedIn(false);
         setTier(null);
         setUser(INITIAL_USER);
@@ -795,7 +819,9 @@ export const AppProvider = ({ children }) => {
     const authUser = res.user;
     await syncUserSession(authUser);
 
-    showToast(`Welcome back, ${authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'VIP Bride'}!`);
+    showToast(
+      `Welcome back, ${authUser.user_metadata?.full_name || authUser.email?.split('@')[0] || 'VIP Bride'}!`,
+    );
     setIsAuthModalOpen(false);
 
     let dest = null;
@@ -843,6 +869,11 @@ export const AppProvider = ({ children }) => {
     }
 
     const authUser = res.user;
+    if (!res.session) {
+      showToast('Check your email to confirm your account.', 'info');
+      setIsAuthModalOpen(false);
+      return { success: true };
+    }
     if (authUser) {
       await syncUserSession(authUser);
     }
@@ -878,119 +909,152 @@ export const AppProvider = ({ children }) => {
     showToast('Signed out of VELORA account', 'info');
   };
 
-  // Product Reviews Management
-  const addProductReview = (productId, reviewData) => {
-    const newReview = {
-      id: `rev-${Date.now()}`,
-      author: reviewData.author || (isLoggedIn ? (user?.name || 'VIP Bride') : 'Bridal Guest'),
-      date: 'Just now',
-      rating: reviewData.rating || 5,
-      title: reviewData.title || 'Exquisite gown & perfect fitting!',
-      comment: reviewData.comment || '',
-      verified: true
-    };
-    setCustomReviews(prev => {
-      const existing = prev[productId] || [];
-      const updated = [newReview, ...existing];
-      const next = { ...prev, [productId]: updated };
-      localStorage.setItem('velora_custom_reviews', JSON.stringify(next));
-      return next;
-    });
-    // Sync review to Express backend asynchronously
-    apiSubmitReview(productId, {
-      author: newReview.author,
-      rating: newReview.rating,
-      comment: newReview.comment,
-      title: newReview.title
-    }).catch(err => console.warn('Backend sync error (review):', err.message));
-    showToast('Thank you! Your bridal review has been published.');
-    return newReview;
+  useEffect(() => {
+    if (!supabase) return;
+    unwrap(
+      supabase
+        .from('product_reviews')
+        .select('id,product_id,author,rating,title,comment,created_at')
+        .eq('approved', true)
+        .order('created_at', { ascending: false }),
+    )
+      .then((rows) => {
+        const groups = Object.create(null);
+        for (const row of rows)
+          (groups[row.product_id] ??= []).push({
+            ...row,
+            name: row.author,
+            date: row.created_at.slice(0, 10),
+            verified: false,
+          });
+        setCustomReviews(groups);
+      })
+      .catch(() => {});
+  }, [currentView]);
+  const addProductReview = (product_id, { author, rating, comment }) => {
+    if (!user.id) {
+      setIsAuthModalOpen(true);
+      return false;
+    }
+    return perform(
+      () => unwrap(supabase.from('product_reviews').insert({ product_id, author, rating, comment })),
+      'Thank you. Your review is awaiting approval.',
+    );
   };
-
-  // Orders
-  const placeOrder = async (orderData) => {
-    if (isSupabaseConfigured && supabase) {
-      showToast('Online card payment is coming soon. Your order cannot be placed yet.', 'warning');
+  const placeOrder = async ({ shippingAddress }) => {
+    try {
+      const order = await checkout(
+        cartItems,
+        shippingAddress,
+        shippingMethod.id,
+        appliedVoucher?.code,
+        getCartTotal(),
+      );
+      if (user.id)
+        setUser((prev) => (prev.id === user.id ? { ...prev, orders: [order, ...prev.orders] } : prev));
+      setSelectedOrderDetails(order);
+      clearCart();
+      navigate(user.id ? '/account/orders' : '/', { replace: true });
+      loadProducts();
+      return order;
+    } catch (e) {
+      showToast(feedback(e), 'error');
+      loadProducts();
       return null;
     }
-
-    // Fallback: Local offline mock order flow
-    const giftCredit = getGiftCardCredit();
-    const newOrder = {
-      id: `VLR-${Math.floor(10000 + Math.random() * 90000)}`,
-      date: new Date().toISOString().split('T')[0],
-      status: 'Processing',
-      trackingNumber: `TRK-${Math.floor(100000 + Math.random() * 900000)}-US`,
-      carrier: shippingMethod.id === 'prio' ? 'UPS Next Day Air' : 'FedEx Express',
-      estimatedDelivery: new Date(Date.now() + 3 * 86400000).toLocaleDateString('en-US', {
-        month: 'short', day: 'numeric', year: 'numeric'
-      }),
-      items: cartItems.map(i => ({
-        id: i.productId,
-        name: i.product.name,
-        variantName: i.variant?.name || 'Standard Atelier Sizing',
-        price: i.variant?.price || i.product.price || 0,
-        quantity: i.quantity,
-        image: i.product.images?.[0] || i.product.image || ''
-      })),
-      subtotal: getCartSubtotal(),
-      discount: getVoucherDiscount(),
-      voucherCode: appliedVoucher?.code || null,
-      shipping: getShippingCost(),
-      tax: getTax(),
-      giftCardCredit: giftCredit,
-      giftCardCode: giftCredit > 0 ? appliedGiftCard : null,
-      total: getCartTotal(),
-      currency: currency.code,
-      shippingAddress: orderData.shippingAddress,
-      paymentMethod: orderData.paymentMethodName || 'Credit Card'
-    };
-
-    setUser(prev => ({
-      ...prev,
-      orders: [newOrder, ...prev.orders],
-      giftCards: prev.giftCards.map(g =>
-        g.code === appliedGiftCard ? { ...g, currentBalance: +(g.currentBalance - giftCredit).toFixed(2) } : g
-      )
-    }));
-
-    clearCart();
-    setSelectedOrderDetails(newOrder);
-    setCurrentView('account');
-    setAccountTab('orders');
-    // Sync to Express Backend asynchronously
-    apiCreateOrder(newOrder).catch(err => console.warn('Backend sync error (order):', err.message));
-    showToast('Order placed successfully! Receipt generated.');
-    return newOrder;
   };
-
   return (
     <AppContext.Provider
       value={{
-        catalog, isProductsLoading, productsError, isSupabaseConfigured, reloadProducts: loadProducts,
-        isDark, toggleTheme,
-        currency, currencyCode, setCurrencyCode, formatPrice,
-        currentView, setCurrentView, accountTab, setAccountTab, goBack,
-        selectedCategory, setSelectedCategory, searchQuery, setSearchQuery,
-        priceRange, setPriceRange, sortBy, setSortBy,
-        inStockOnly, setInStockOnly, minRating, setMinRating,
-        selectedProduct, setSelectedProduct, quickViewProduct, setQuickViewProduct,
-        isAppointmentModalOpen, setIsAppointmentModalOpen,
-        activeWeddingDressOption, setActiveWeddingDressOption,
+        restoringBag,
+        catalog,
+        isProductsLoading,
+        productsError,
+        isSupabaseConfigured,
+        reloadProducts: loadProducts,
+        isDark,
+        toggleTheme,
+        currency,
+        currencyCode,
+        setCurrencyCode,
+        formatPrice,
+        currentView,
+        setCurrentView,
+        accountTab,
+        setAccountTab,
+        goBack,
+        selectedCategory,
+        setSelectedCategory,
+        searchQuery,
+        setSearchQuery,
+        priceRange,
+        setPriceRange,
+        sortBy,
+        setSortBy,
+        inStockOnly,
+        setInStockOnly,
+        minRating,
+        setMinRating,
+        selectedProduct,
+        setSelectedProduct,
+        quickViewProduct,
+        setQuickViewProduct,
+        isAppointmentModalOpen,
+        setIsAppointmentModalOpen,
+        activeWeddingDressOption,
+        setActiveWeddingDressOption,
         recentlyViewed,
-        isCartOpen, setIsCartOpen, cartItems, addToCart, updateCartQuantity, removeFromCart, clearCart,
-        wishlist, toggleWishlist,
-        appliedVoucher, applyVoucherCode, removeVoucher,
-        appliedGiftCard, applyGiftCard, removeGiftCard,
-        shippingMethod, setShippingMethod,
-        user, addAddress, updateAddress, deleteAddress, setDefaultAddress,
-        addAppointment, cancelAppointment,
-        isLoggedIn, tier, isAuthModalOpen, setIsAuthModalOpen, authMode, setAuthMode, setAuthTarget,
-        isAuthAvailable, loginUser, loginWithGoogle, registerUser, logoutUser,
-        customReviews, addProductReview,
-        getCartSubtotal, getVoucherDiscount, getShippingCost, getTax, getGiftCardCredit, getCartTotal,
-        placeOrder, selectedOrderDetails, setSelectedOrderDetails,
-        toast, showToast
+        isCartOpen,
+        setIsCartOpen,
+        cartItems,
+        addToCart,
+        updateCartQuantity,
+        removeFromCart,
+        clearCart,
+        wishlist,
+        toggleWishlist,
+        appliedVoucher,
+        applyVoucherCode,
+        removeVoucher,
+        appliedGiftCard,
+        applyGiftCard,
+        removeGiftCard,
+        shippingMethod,
+        setShippingMethod,
+        user,
+        saveProfile,
+        changeOrder,
+        addAddress,
+        updateAddress,
+        deleteAddress,
+        setDefaultAddress,
+        addAppointment,
+        cancelAppointment,
+        isLoggedIn,
+        tier,
+        isAuthModalOpen,
+        setIsAuthModalOpen,
+        authMode,
+        setAuthMode,
+        setAuthTarget,
+        isAuthAvailable,
+        loginUser,
+        loginWithGoogle,
+        registerUser,
+        logoutUser,
+        customReviews,
+        addProductReview,
+        getCartSubtotal,
+        getVoucherDiscount,
+        getShippingCost,
+        getTax,
+        getGiftCardCredit,
+        getCartTotal,
+        placeOrder,
+        selectedOrderDetails,
+        setSelectedOrderDetails,
+        toast,
+        showToast,
       }}
     >
       {children}

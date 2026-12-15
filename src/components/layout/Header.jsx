@@ -441,6 +441,15 @@ export const Header = () => {
               </Link>
             </div>
 
+            <Link
+              to="/gown-studio"
+              className={`nav-link-item ${currentView === 'gown-studio' ? 'active' : ''}`}
+              onClick={closeMenus}
+              style={{ textDecoration: 'none' }}
+            >
+              GOWN STUDIO
+            </Link>
+
             {/* ACCESSORIES ⌵ (Link + Hover Mega-Menu) */}
             <div
               className="nav-dropdown-holder"

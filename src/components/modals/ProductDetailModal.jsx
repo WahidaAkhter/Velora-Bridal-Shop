@@ -94,7 +94,7 @@ export const ProductDetailModal = ({ product, onClose }) => {
   const currentPrice = selectedVariant ? selectedVariant.price : (product.price || 0);
   const currentStock = selectedVariant ? (selectedVariant.stock ?? 10) : (product.stock ?? 10);
 
-  const handleAddReview = (e) => {
+  const handleAddReview = async (e) => {
     e.preventDefault();
     if (!newReviewComment.trim() || !newReviewName.trim()) return;
 
@@ -105,10 +105,10 @@ export const ProductDetailModal = ({ product, onClose }) => {
       rating: Number(newReviewRating),
       date: 'Just now',
       comment: newReviewComment.trim(),
-      verified: true
+      verified: false
     };
 
-    addProductReview(product.id, created);
+    if(!await addProductReview(product.id, created))return;
     setIsAddingReview(false);
     setNewReviewComment('');
   };
@@ -304,7 +304,7 @@ export const ProductDetailModal = ({ product, onClose }) => {
                     <div className="reviews-header-bar">
                       <div>
                         <strong>{product.rating} out of 5 stars</strong>
-                        <p className="text-muted">Based on {combinedReviews.length} verified customer reviews</p>
+                        <p className="text-muted">Based on {combinedReviews.length} reviews</p>
                       </div>
                       <button
                         className="btn btn-secondary btn-sm"

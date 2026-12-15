@@ -1,31 +1,69 @@
+import { rpc, feedback } from '../../services/boutique';
 import React, { useState } from 'react';
-import { X, Calendar, Clock, CheckCircle2 } from 'lucide-react';
+import { X, Calendar, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import confetti from 'canvas-confetti';
 
 export const AppointmentModal = ({ onClose }) => {
-  const { showToast, addAppointment, setCurrentView, setAccountTab } = useApp();
+  const { user, showToast, addAppointment, setCurrentView, setAccountTab } = useApp();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     weddingDate: '',
     appointmentDate: '',
-    timeSlot: '11:00 AM',
+    timeSlot: '',
     service: 'Signature Bridal Gown Consultation',
-    notes: ''
+    notes: '',
   });
+  React.useEffect(() => {
+    const previous = document.activeElement;
+    document.querySelector('.appointment-modal-box input')?.focus();
+    return () => previous?.focus();
+  }, []);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const [slots, setSlots] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [issue, setIssue] = useState('');
+  const [retry, setRetry] = useState(0);
+  React.useEffect(() => {
+    let active = true;
+    setSlots([]);
+    setFormData((f) => ({ ...f, timeSlot: '' }));
+    if (formData.appointmentDate)
+      rpc('fitting_slots', { day: formData.appointmentDate, experience: formData.service })
+        .then((times) => {
+          if (active) {
+            setSlots(times);
+            setIssue(times.length ? '' : 'No openings. Please choose another date.');
+          }
+        })
+        .catch(() => {
+          if (active) setIssue('Could not load available times. Please retry.');
+        });
+    return () => {
+      active = false;
+    };
+  }, [formData.appointmentDate, formData.service, retry]);
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    addAppointment(formData);
-    setSubmitted(true);
+    if (busy) return;
+    setBusy(true);
+    try {
+      setSubmitted(await addAppointment(formData));
+    } catch (e) {
+      showToast(feedback(e), 'error');
+      setRetry((n) => n + 1);
+      return;
+    } finally {
+      setBusy(false);
+    }
     try {
       confetti({
         particleCount: 80,
         spread: 60,
-        origin: { y: 0.6 }
+        origin: { y: 0.6 },
       });
     } catch {
       // Confetti fallback
@@ -52,8 +90,9 @@ export const AppointmentModal = ({ onClose }) => {
             <form onSubmit={handleSubmit} className="appointment-form">
               <div className="form-row">
                 <div className="form-group">
-                  <label>Full Name *</label>
+                  <label htmlFor="fittingFullName">Full Name *</label>
                   <input
+                    id="fittingFullName"
                     type="text"
                     required
                     placeholder="e.g. Jessica Sterling"
@@ -62,8 +101,9 @@ export const AppointmentModal = ({ onClose }) => {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Email Address *</label>
+                  <label htmlFor="fittingEmailAddress">Email Address *</label>
                   <input
+                    id="fittingEmailAddress"
                     type="email"
                     required
                     placeholder="jessica@example.com"
@@ -75,8 +115,9 @@ export const AppointmentModal = ({ onClose }) => {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>Phone Number *</label>
+                  <label htmlFor="fittingPhoneNumber">Phone Number *</label>
                   <input
+                    id="fittingPhoneNumber"
                     type="tel"
                     required
                     placeholder="(123) 456-7890"
@@ -85,8 +126,9 @@ export const AppointmentModal = ({ onClose }) => {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Wedding Date</label>
+                  <label htmlFor="fittingWeddingDate">Wedding Date</label>
                   <input
+                    id="fittingWeddingDate"
                     type="date"
                     value={formData.weddingDate}
                     onChange={(e) => setFormData({ ...formData, weddingDate: e.target.value })}
@@ -96,8 +138,9 @@ export const AppointmentModal = ({ onClose }) => {
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>Preferred Date *</label>
+                  <label htmlFor="fittingPreferredDate">Preferred Date *</label>
                   <input
+                    id="fittingPreferredDate"
                     type="date"
                     required
                     value={formData.appointmentDate}
@@ -105,60 +148,81 @@ export const AppointmentModal = ({ onClose }) => {
                   />
                 </div>
                 <div className="form-group">
-                  <label>Time Slot</label>
+                  <label htmlFor="fittingTimeSlot">Time Slot</label>
                   <select
+                    id="fittingTimeSlot"
+                    required
                     value={formData.timeSlot}
                     onChange={(e) => setFormData({ ...formData, timeSlot: e.target.value })}
                   >
-                    <option value="10:00 AM">10:00 AM - Morning Fitting</option>
-                    <option value="11:30 AM">11:30 AM - Private Consultation</option>
-                    <option value="2:00 PM">2:00 PM - Afternoon Champagne</option>
-                    <option value="4:00 PM">4:00 PM - Sunset Styling</option>
+                    <option value="">Choose a time in New York</option>
+                    {slots.map((slot) => (
+                      <option key={slot} value={slot}>
+                        {slot} ET
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
 
               <div className="form-group">
-                <label>Experience Type</label>
+                <label htmlFor="fittingExperienceType">Experience Type</label>
                 <select
+                  id="fittingExperienceType"
                   value={formData.service}
                   onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                 >
-                  <option value="Signature Bridal Gown Consultation">Signature Bridal Gown Consultation (90 Mins)</option>
+                  <option value="Signature Bridal Gown Consultation">
+                    Signature Bridal Gown Consultation (90 Mins)
+                  </option>
                   <option value="VIP Champagne Suite Styling">VIP Champagne Suite Styling (120 Mins)</option>
                   <option value="Custom Alterations & Fitting">Custom Alterations & Fitting (60 Mins)</option>
                   <option value="Veil & Accessories Styling">Veil & Accessories Styling (45 Mins)</option>
                 </select>
               </div>
 
-              <button type="submit" className="appointment-submit-btn">
-                <Calendar size={16} /> CONFIRM RESERVATION
+              {issue && (
+                <p role="alert">
+                  {issue}{' '}
+                  <button type="button" onClick={() => setRetry((n) => n + 1)}>
+                    Refresh
+                  </button>
+                </p>
+              )}
+              <button
+                disabled={busy || !slots.includes(formData.timeSlot)}
+                type="submit"
+                className="appointment-submit-btn"
+              >
+                <Calendar size={16} /> REQUEST RESERVATION
               </button>
             </form>
           </>
         ) : (
           <div className="appointment-success-state">
             <CheckCircle2 size={54} className="success-icon-gold" />
-            <h3>Your Appointment is Confirmed!</h3>
+            <h3>Fitting request received</h3>
+            <p>Reservation {submitted}</p>
             <p>
-              Thank you, <strong>{formData.name}</strong>. We look forward to welcoming you to VELORA on{' '}
-              <strong>{formData.appointmentDate || 'your selected date'}</strong> at <strong>{formData.timeSlot}</strong>.
+              Thank you, <strong>{formData.name}</strong>. Your request is awaiting boutique approval for{' '}
+              <strong>{formData.appointmentDate || 'your selected date'}</strong> at{' '}
+              <strong>{formData.timeSlot} ET</strong>.
             </p>
-            <span className="location-reminder">
-              123 Bridal Lane, New York, NY 10001
-            </span>
+            <span className="location-reminder">New York salon · All times Eastern</span>
             <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
-              <button
-                className="appointment-done-btn"
-                onClick={() => {
-                  onClose();
-                  setCurrentView('account');
-                  setAccountTab('appointments');
-                }}
-                style={{ flex: 1, backgroundColor: '#1F1917', color: '#FAF8F5' }}
-              >
-                VIEW IN ACCOUNT
-              </button>
+              {user.id && (
+                <button
+                  className="appointment-done-btn"
+                  onClick={() => {
+                    onClose();
+                    setCurrentView('account');
+                    setAccountTab('appointments');
+                  }}
+                  style={{ flex: 1, backgroundColor: '#1F1917', color: '#FAF8F5' }}
+                >
+                  VIEW IN ACCOUNT
+                </button>
+              )}
               <button className="appointment-done-btn" onClick={onClose} style={{ flex: 1 }}>
                 CLOSE
               </button>

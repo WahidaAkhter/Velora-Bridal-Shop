@@ -1,25 +1,4 @@
-/**
- * VELORA Media URL Transformer
- * Rewrites all image paths to originate from the backend server (http://localhost:5000)
- */
-
-export function toBackendImageUrl(url) {
-  if (!url || typeof url !== 'string') return url;
-  // If already pointing to backend, return
-  if (url.startsWith('http://localhost:5000')) return url;
-  
-  // Local paths like /images/bridal/...
-  if (url.startsWith('/images/')) {
-    return `http://localhost:5000${url}`;
-  }
-
-  // Remote CDN image URLs
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return `http://localhost:5000/api/media?url=${encodeURIComponent(url)}`;
-  }
-
-  return url;
-}
+export const toBackendImageUrl=url=>url;
 
 /**
  * Deep object traversal to transform any image strings into backend URLs

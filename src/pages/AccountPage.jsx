@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { useCatalog } from '../services/catalogStore';
-import { VOUCHERS } from '../data/vouchers';
+import {rpc} from '../services/boutique'
 import {
   User,
   Package,
@@ -15,7 +15,6 @@ import {
   ExternalLink,
   ShoppingBag,
   Clock,
-  ShieldCheck,
   Pencil,
   Calendar,
   LogOut,
@@ -27,7 +26,7 @@ import { PageBackBar } from '../components/common/PageBackBar';
 
 export const AccountPage = () => {
   const {
-    user,
+    user,saveProfile,changeOrder,
     accountTab,
     setAccountTab,
     deleteAddress,
@@ -52,6 +51,9 @@ export const AccountPage = () => {
   } = useApp();
 
   const catalog = useCatalog();
+  const [offers,setOffers]=useState(null)
+  useEffect(()=>{if(accountTab==='vouchers')rpc('published_offers').then(setOffers).catch(()=>setOffers(false))},[accountTab])
+  const [openedAt]=useState(()=>Date.now());
 
   const [editingAddrId, setEditingAddrId] = useState(null);
 
@@ -102,14 +104,14 @@ export const AccountPage = () => {
     setNewAddrForm(emptyAddrForm);
   };
 
-  const handleAddAddressSubmit = (e) => {
+  const handleAddAddressSubmit = async (e) => {
     e.preventDefault();
     if (!newAddrForm.street || !newAddrForm.city) return;
     if (editingAddrId) {
-      const { id, ...updates } = newAddrForm;
-      updateAddress(editingAddrId, updates);
+      const updates = newAddrForm;
+      if(!await updateAddress(editingAddrId, updates))return;
     } else {
-      addAddress(newAddrForm);
+      if(!await addAddress(newAddrForm))return;
     }
     closeAddrForm();
   };
@@ -226,6 +228,11 @@ export const AccountPage = () => {
       />
       {/* Account Hero Banner */}
       <div className="account-hero-card glass-panel">
+        {user.role==='admin'&&<a className="btn btn-primary" href="/admin">Open boutique desk</a>}
+        <details className="account-edit"><summary>Edit contact details</summary><form key={user.id} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);saveProfile(f.get('name').trim(),f.get('phone'))}}>
+          <label>Full name<input name="name" required maxLength={100} defaultValue={user.name}/></label>
+          <label>Phone<input name="phone" type="tel" maxLength={40} defaultValue={user.phone}/></label>
+          <button className="btn btn-primary">Save changes</button></form></details>
         <div className="user-profile-row">
           <img src={user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'} alt={user?.name || 'VIP Bride'} className="user-avatar-lg" />
           <div className="user-info-text">
@@ -337,7 +344,7 @@ export const AccountPage = () => {
           className={`tab-link ${accountTab === 'vouchers' ? 'active' : ''}`}
           onClick={() => setAccountTab('vouchers')}
         >
-          <Gift size={18} /> Vouchers & Credits
+          <Gift size={18} /> Vouchers
         </button>
       </div>
 
@@ -407,7 +414,7 @@ export const AccountPage = () => {
                         <span className="order-id">Order #{ord.orderNumber || ord.id}</span>
                         <span className="order-date">{ord.date}</span>
                       </div>
-                      <span className={`badge badge-${ord.status === 'Delivered' ? 'success' : 'accent'}`}>
+                      <span className={`badge badge-${ord.status === 'delivered' ? 'success' : 'accent'}`}>
                         {ord.status}
                       </span>
                     </div>
@@ -428,10 +435,12 @@ export const AccountPage = () => {
                     <div className="order-card-footer">
                       <div className="tracking-info">
                         <Clock size={15} className="text-accent" />
-                        <span>Carrier: <strong>{ord.carrier}</strong> ({ord.trackingNumber})</span>
+                        <span>{ord.trackingNumber ? ord.carrier+' · '+ord.trackingNumber : ord.status==='cancelled'?'Cancelled':'Awaiting dispatch'}</span>
                       </div>
 
                       <div className="order-actions">
+                        {ord.status==='pending'&&<button className="btn-link" onClick={()=>window.confirm('Cancel this order?')&&changeOrder(ord.id,'cancelled')}>Cancel order</button>}
+                        {ord.return_status?<span>Return · {ord.return_status}</span>:ord.status==='delivered'&&<button className="btn-link" onClick={()=>window.confirm('Send a return request?')&&changeOrder(ord.id,'Requested')}>Request return</button>}
                         <strong className="order-total">{formatPrice(ord.total)}</strong>
                         <button
                           className="btn btn-secondary btn-sm"
@@ -466,68 +475,63 @@ export const AccountPage = () => {
                 <h4>{editingAddrId ? 'Edit Address' : 'Add New Address'}</h4>
                 <div className="form-grid">
                   <div className="form-group">
-                    <label>Address Label (e.g., Home, Office)</label>
-                    <input
-                      type="text"
+                    <label htmlFor="addrAddressLabelegHomeOffice">Address Label (e.g., Home, Office)</label>
+                  <input id="addrAddressLabelegHomeOffice" type="text"
                       required
                       value={newAddrForm.title}
                       onChange={e => setNewAddrForm({ ...newAddrForm, title: e.target.value })}
                     />
                   </div>
                   <div className="form-group">
-                    <label>First Name</label>
-                    <input
-                      type="text"
+                    <label htmlFor="addrFirstName">First Name</label>
+                  <input id="addrFirstName" type="text"
                       required
                       value={newAddrForm.firstName}
                       onChange={e => setNewAddrForm({ ...newAddrForm, firstName: e.target.value })}
                     />
                   </div>
                   <div className="form-group">
-                    <label>Last Name</label>
-                    <input
-                      type="text"
+                    <label htmlFor="addrLastName">Last Name</label>
+                  <input id="addrLastName" type="text"
                       required
                       value={newAddrForm.lastName}
                       onChange={e => setNewAddrForm({ ...newAddrForm, lastName: e.target.value })}
                     />
                   </div>
                   <div className="form-group full-width">
-                    <label>Street Address</label>
-                    <input
-                      type="text"
+                    <label htmlFor="addrStreetAddress">Street Address</label>
+                  <input id="addrStreetAddress" type="text"
                       required
                       value={newAddrForm.street}
                       onChange={e => setNewAddrForm({ ...newAddrForm, street: e.target.value })}
                     />
                   </div>
                   <div className="form-group">
-                    <label>City</label>
-                    <input
-                      type="text"
+                    <label htmlFor="addrCity">City</label>
+                  <input id="addrCity" type="text"
                       required
                       value={newAddrForm.city}
                       onChange={e => setNewAddrForm({ ...newAddrForm, city: e.target.value })}
                     />
                   </div>
                   <div className="form-group">
-                    <label>State</label>
-                    <input
-                      type="text"
+                    <label htmlFor="addrState">State</label>
+                  <input id="addrState" type="text"
                       required
                       value={newAddrForm.state}
                       onChange={e => setNewAddrForm({ ...newAddrForm, state: e.target.value })}
                     />
                   </div>
                   <div className="form-group">
-                    <label>Zip Code</label>
-                    <input
-                      type="text"
+                    <label htmlFor="addrZipCode">Zip Code</label>
+                  <input id="addrZipCode" type="text"
                       required
                       value={newAddrForm.zip}
                       onChange={e => setNewAddrForm({ ...newAddrForm, zip: e.target.value })}
                     />
                   </div>
+                  <div className="form-group"><label htmlFor="address-country">Country</label><input id="address-country" required value={newAddrForm.country} onChange={e=>setNewAddrForm({...newAddrForm,country:e.target.value})}/></div>
+                  <div className="form-group"><label htmlFor="address-phone">Phone</label><input id="address-phone" type="tel" value={newAddrForm.phone||''} onChange={e=>setNewAddrForm({...newAddrForm,phone:e.target.value})}/></div>
                 </div>
                 <div className="form-actions mt-4">
                   <button type="submit" className="btn btn-primary btn-sm">{editingAddrId ? 'Save Changes' : 'Save Address'}</button>
@@ -635,9 +639,9 @@ export const AccountPage = () => {
         {/* VOUCHERS TAB */}
         {accountTab === 'vouchers' && (
           <div className="vouchers-tab-view">
-            <h3>Active Promotional Vouchers & Gift Cards</h3>
+            <h3>Promotional vouchers</h3>
             <div className="vouchers-grid mt-4">
-              {VOUCHERS.map((v) => (
+              {offers===false?<p>Offers unavailable. Please try again later.</p>:!offers?<p>Loading offers…</p>:!offers.length?<p>No current offers.</p>:offers.map((v) => (
                 <div key={v.code} className="voucher-card glass-panel">
                   <div className="voucher-head">
                     <Gift size={20} className="text-gold" />
@@ -645,7 +649,7 @@ export const AccountPage = () => {
                   </div>
                   <p className="voucher-desc">{v.description}</p>
                   <div className="voucher-footer">
-                    <span className="text-muted text-xs">Expires: {v.expiry}</span>
+                    <span className="text-muted text-xs">{v.expires_on?'Expires '+v.expires_on:'No expiry'}</span>
                     <button
                       className="btn btn-secondary btn-sm"
                       onClick={() => handleCopyCode(v.code)}
@@ -745,7 +749,7 @@ export const AccountPage = () => {
                     </div>
 
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      {apt.status !== 'Cancelled' && (
+                      {['Pending','Confirmed'].includes(apt.status) && Date.parse(apt.slot_start)>openedAt && (
                         <button
                           className="btn btn-outline btn-sm"
                           onClick={() => cancelAppointment(apt.id)}

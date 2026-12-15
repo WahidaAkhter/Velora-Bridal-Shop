@@ -1,3 +1,4 @@
+import {CareLinks} from '../common/CustomerCare'
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { stylePathFor } from '../../data/routeCatalog';
@@ -173,7 +174,7 @@ export const Footer = () => {
           </div>
         </div>
 
-        {/* Subtle Horizontal Divider */}
+        <CareLinks/>
         <div className="footer-bottom-divider" />
 
         {/* Centered Social Icons Row */}

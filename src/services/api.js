@@ -1,28 +1,20 @@
 /**
  * VELORA API Service Layer
- * Connects frontend React components to the Express backend (http://localhost:5000/api)
+ * Connects frontend React components to the Express backend
  * Includes image routing through backend media proxy and local file storage.
  * Seamless fallback to local mock data & localStorage if backend is offline.
  */
 
-export const API_BASE_URL = 'http://localhost:5000/api';
-export const BACKEND_BASE_URL = 'http://localhost:5000';
+export const BACKEND_BASE_URL=(import.meta.env.VITE_API_ORIGIN||'').replace(/\/$/,'')
+export const API_BASE_URL=BACKEND_BASE_URL+'/api'
 
-/**
- * Ensures any image URL routes through the backend server (http://localhost:5000)
- */
 export function toBackendImageUrl(url) {
   if (!url || typeof url !== 'string') return url;
-  if (url.startsWith('http://localhost:5000')) return url;
+  if (BACKEND_BASE_URL && url.startsWith(BACKEND_BASE_URL)) return url;
   
   // Local paths like /images/bridal/...
   if (url.startsWith('/images/')) {
     return `${BACKEND_BASE_URL}${url}`;
-  }
-
-  // Remote CDN image URLs -> routed via backend media proxy
-  if (url.startsWith('http://') || url.startsWith('https://')) {
-    return `${API_BASE_URL}/media?url=${encodeURIComponent(url)}`;
   }
 
   return url;
@@ -61,24 +53,6 @@ export async function getBackendHealth() {
   return await safeFetch('/health', { method: 'GET' }, 2000);
 }
 
-// 2. Products API
-export async function getProducts(params = {}) {
-  const query = new URLSearchParams(params).toString();
-  const url = query ? `/products?${query}` : '/products';
-  return await safeFetch(url, { method: 'GET' });
-}
-
-export async function getProductById(id) {
-  return await safeFetch(`/products/${id}`, { method: 'GET' });
-}
-
-export async function submitProductReview(productId, reviewData) {
-  return await safeFetch(`/products/${productId}/reviews`, {
-    method: 'POST',
-    body: JSON.stringify(reviewData)
-  });
-}
-
 // 3. Collection Specific APIs
 export async function getLegacyCollection() {
   return await safeFetch('/legacy-collection', { method: 'GET' });
@@ -111,43 +85,3 @@ export async function getOurStoryData() {
 export async function getChannelsData() {
   return await safeFetch('/channels', { method: 'GET' });
 }
-
-// 4. Orders API
-export async function getOrders() {
-  return await safeFetch('/orders', { method: 'GET' });
-}
-
-export async function createOrder(orderData) {
-  return await safeFetch('/orders', {
-    method: 'POST',
-    body: JSON.stringify(orderData)
-  });
-}
-
-// 5. Appointments API
-export async function getAppointments() {
-  return await safeFetch('/appointments', { method: 'GET' });
-}
-
-export async function bookAppointment(appointmentData) {
-  return await safeFetch('/appointments', {
-    method: 'POST',
-    body: JSON.stringify(appointmentData)
-  });
-}
-
-export async function cancelAppointment(appointmentId) {
-  return await safeFetch(`/appointments/${appointmentId}/cancel`, {
-    method: 'PUT'
-  });
-}
-
-// 6. Promotional Vouchers API
-export async function validateVoucher(code, subtotal) {
-  return await safeFetch('/vouchers/validate', {
-    method: 'POST',
-    body: JSON.stringify({ code, subtotal })
-  });
-}
-
-

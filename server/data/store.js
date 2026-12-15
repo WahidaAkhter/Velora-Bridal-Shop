@@ -156,7 +156,7 @@ export const getDB = () => {
     users: savedData.users || [INITIAL_USER]
   };
 
-  saveDB();
+  // Read-only editorial data. Never persist on startup.
   return db;
 };
 

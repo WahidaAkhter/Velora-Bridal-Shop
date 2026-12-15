@@ -25,11 +25,7 @@ const rootDir = path.resolve(__dirname, '..');
 // Helper to parse key-value pairs from .env.server file
 function loadEnvServer() {
   const envPath = path.join(rootDir, '.env.server');
-  if (!fs.existsSync(envPath)) {
-    console.error(`[Seed Error] .env.server not found at: ${envPath}`);
-    process.exit(1);
-  }
-
+  if (!fs.existsSync(envPath)) return {};
   const content = fs.readFileSync(envPath, 'utf-8');
   const env = {};
   for (const rawLine of content.split('\n')) {
@@ -63,15 +59,15 @@ async function runSeed() {
   const rawUrl = process.env.SUPABASE_URL || env.SUPABASE_URL;
   const rawKey = process.env.SUPABASE_SECRET_KEY || env.SUPABASE_SECRET_KEY;
 
-  if (!rawUrl || !rawKey) {
+  if (!isDryRun && (!rawUrl || !rawKey)) {
     console.error('[Seed Error] Missing SUPABASE_URL or SUPABASE_SECRET_KEY in .env.server');
     process.exit(1);
   }
 
-  const supabaseUrl = rawUrl.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
-  const supabaseSecretKey = rawKey.trim();
+  const supabaseUrl = (rawUrl||'').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');
+  const supabaseSecretKey = (rawKey||'').trim();
 
-  console.log(`Target Supabase URL: ${supabaseUrl}`);
+  console.log('Target configured:',Boolean(supabaseUrl));
   console.log(`Secret Key set: ${Boolean(supabaseSecretKey)}`);
 
   // 1. Deduplicate full catalog by primary key id (preserving first occurrence)
@@ -185,8 +181,8 @@ async function runSeed() {
           color: v.color ?? null,
           color_hex: v.colorHex ?? null,
           size: v.size ?? null,
-          price: v.price ?? null,
-          stock: v.stock ?? null,
+          price: v.price ?? p.price ?? 0,
+          stock: v.stock ?? 0,
           sku: v.sku ?? null
         });
       });

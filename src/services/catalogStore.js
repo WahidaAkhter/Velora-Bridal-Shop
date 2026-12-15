@@ -38,7 +38,7 @@ export function getCatalog() {
  * Updates the module-level catalog and notifies all mounted React components.
  */
 export function setCatalog(newCatalog) {
-  if (Array.isArray(newCatalog) && newCatalog.length > 0) {
+  if (Array.isArray(newCatalog)) {
     currentCatalog = newCatalog;
     subscribers.forEach((callback) => {
       try {

@@ -14,8 +14,13 @@ import {
 export { findProductBySlug, toProductSlug };
 
 export const VIEW_TO_PATH = {
+  delivery: '/delivery',
+  returns: '/returns',
+  privacy: '/privacy',
+  terms: '/terms',
   catalog: '/',
   'all-dresses': '/dresses',
+  'gown-studio': '/gown-studio',
   'new-dresses': '/new-dresses',
   'legacy-collection': '/legacy-collection',
   'signature-styles': '/signature-styles',
@@ -43,8 +48,13 @@ export const VIEW_TO_PATH = {
 };
 
 export const PATH_TO_VIEW = {
+  '/delivery': 'delivery',
+  '/returns': 'returns',
+  '/privacy': 'privacy',
+  '/terms': 'terms',
   '/': 'catalog',
   '/dresses': 'all-dresses',
+  '/gown-studio': 'gown-studio',
   '/all-dresses': 'all-dresses',
   '/new-dresses': 'new-dresses',
   '/legacy-collection': 'legacy-collection',

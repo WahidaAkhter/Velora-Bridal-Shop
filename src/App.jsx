@@ -1,3 +1,8 @@
+import {CustomerCare} from './components/common/CustomerCare'
+import {lazy,Suspense} from 'react'
+import './styles/boutique.css'
+const GownStudioPage=lazy(()=>import('./pages/GownStudioPage'))
+const Desk=lazy(()=>import('./pages/Desk'))
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
@@ -35,6 +40,7 @@ import {
   CollectionDetailPage,
   RealBridesPage,
   ProductDetailPage,
+
   ShopRomancePage,
   NotFoundPage,
   ResetPasswordPage
@@ -68,7 +74,7 @@ const MainContent = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const {
-    currentView,
+    user,currentView,
     selectedProduct,
     isAppointmentModalOpen,
     setIsAppointmentModalOpen,
@@ -151,6 +157,7 @@ const MainContent = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  if(location.pathname==="/admin")return <Suspense fallback={<p>Opening boutique desk…</p>}><Desk/></Suspense>
   return (
     <div className="app-main-layout">
       <SeoHead />
@@ -186,6 +193,7 @@ const MainContent = () => {
             )}
 
             {currentView === 'all-dresses' && <ProductGrid />}
+            {currentView === 'gown-studio' && <Suspense fallback={<p role="status">Opening Gown Studio…</p>}><GownStudioPage key={user.id||"guest"} /></Suspense>}
             {currentView === 'product-detail' && (
               <ProductDetailPage key={selectedProduct?.id || location.pathname} />
             )}
@@ -203,6 +211,7 @@ const MainContent = () => {
             {currentView === 'accessory-category' && <AccessoryCategoryPage />}
             {currentView === 'collection-detail' && <CollectionDetailPage />}
             {currentView === 'real-brides' && <RealBridesPage />}
+            {['delivery','returns','privacy','terms'].includes(currentView)&&<CustomerCare page={currentView}/>}
             {currentView === 'checkout' && <CheckoutPage />}
             {currentView === 'account' && <AccountPage />}
             {currentView === 'compare' && <CompareView />}
@@ -230,7 +239,7 @@ const MainContent = () => {
       <CartDrawer />
       <CompareBar />
       <Toast />
-      <BridalStylistChat />
+      {currentView!=='gown-studio'&&<BridalStylistChat key={user.id||'guest'} />}
 
       {showBackToTop && !anyOverlayOpen && (
         <button

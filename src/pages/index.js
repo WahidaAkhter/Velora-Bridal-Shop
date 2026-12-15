@@ -14,6 +14,7 @@ export * from './AccessoryCategoryPage';
 export * from './CollectionDetailPage';
 export * from './RealBridesPage';
 export * from './ProductDetailPage';
+
 export * from './ShopRomancePage';
 export * from './NotFoundPage';
 export * from './ResetPasswordPage';

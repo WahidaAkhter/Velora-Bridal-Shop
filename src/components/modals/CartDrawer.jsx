@@ -34,11 +34,11 @@ export const CartDrawer = () => {
   const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const freeShipProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
-  const handleApplyCode = (e) => {
+  const handleApplyCode = async (e) => {
     e.preventDefault();
     setPromoError('');
     if (!inputCode.trim()) return;
-    const res = applyVoucherCode(inputCode);
+    const res = await applyVoucherCode(inputCode);
     if (!res.success) setPromoError(res.message);
     else setInputCode('');
   };
@@ -73,7 +73,7 @@ export const CartDrawer = () => {
                   <div className="item-details">
                     <span className="item-cat">{item.product.categoryName}</span>
                     <h4 className="item-name">{item.product.name}</h4>
-                    <span className="item-variant">{item.variant.name}</span>
+                    <span className="item-variant">{item.variant.name} {item.look}</span>
                     <div className="item-price-qty-row">
                       <span className="item-price">{formatPrice(item.variant.price * item.quantity)}</span>
                       <div className="small-qty-stepper">
@@ -116,15 +116,6 @@ export const CartDrawer = () => {
                     <button type="submit" className="btn btn-secondary btn-sm">Apply</button>
                   </div>
                   {promoError && <span className="error-text">{promoError}</span>}
-                  <div className="suggested-codes">
-                    <span>Try: </span>
-                    {['VELORA20', 'WELCOME10', 'FREESHIP', 'LUXE100'].map(code => (
-                      <button key={code} type="button" className="code-chip" onClick={() => {
-                        const res = applyVoucherCode(code);
-                        setPromoError(res.success ? '' : res.message);
-                      }}>{code}</button>
-                    ))}
-                  </div>
                 </form>
               )}
             </div>

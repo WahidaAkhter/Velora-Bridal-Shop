@@ -1,0 +1,28 @@
+name: Boutique checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://fixture.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_local_fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix server
+      - run: npm run lint -- --quiet
+      - run: npm test
+      - run: npm run build
+      - name: Chrome checkout and staff screens with isolated responses
+        run: |
+          PORT=5098 npm start &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://localhost:5098/api/health
+          npm run test:browser
