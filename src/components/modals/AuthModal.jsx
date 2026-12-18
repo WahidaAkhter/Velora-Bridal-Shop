@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import {
   X,
   User,
@@ -47,15 +47,16 @@ export const AuthModal = () => {
   };
 
   // Close modal on Escape key
-  useEffect(() => {
-    const handleKeyDown = (e) => {
+  const handleKeyDown = React.useEffectEvent((e) => {
+      if (e.defaultPrevented) return;
       if (e.key === 'Escape' && isAuthModalOpen) {
         handleClose();
       }
-    };
+  });
+  useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAuthModalOpen]);
+  }, []);
 
   if (!isAuthModalOpen) return null;
 
@@ -349,7 +350,7 @@ export const AuthModal = () => {
               >
                 <span
                   aria-hidden="true"
-                  style={{ fontFamily: 'Georgia, serif', fontSize: '15px', fontWeight: 700, color: '#B76E65', lineHeight: 1 }}
+                  style={{ fontFamily: 'Georgia, serif', fontSize: '15px', fontWeight: 700, color: '#894438', lineHeight: 1 }}
                 >
                   G
                 </span>
@@ -358,7 +359,7 @@ export const AuthModal = () => {
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', margin: '18px 0' }}>
                 <span style={{ flex: 1, height: '1px', background: '#E7DAD3' }} />
-                <span style={{ fontSize: '10px', letterSpacing: '0.14em', color: '#9A8A82' }}>OR</span>
+                <span style={{ fontSize: '10px', letterSpacing: '0.14em', color: '#69534c' }}>OR</span>
                 <span style={{ flex: 1, height: '1px', background: '#E7DAD3' }} />
               </div>
             </>

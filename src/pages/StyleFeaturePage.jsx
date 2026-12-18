@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Calendar, Compass, Heart, ShoppingBag, Eye, ArrowRight } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { useCatalog } from '../services/catalogStore';
 import { styleRouteFor } from '../routes/routeMap';
 import { WEDDING_DRESS_OPTIONS_DATA } from '../data/weddingDressesFeatures';

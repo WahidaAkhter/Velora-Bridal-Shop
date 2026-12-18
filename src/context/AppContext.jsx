@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCatalog, getCatalog } from '../services/catalogStore';
 import { getProducts, isSupabaseConfigured } from '../services/productsService';
@@ -28,7 +28,7 @@ import {
   checkout,
 } from '../services/boutique';
 
-const AppContext = createContext();
+import { AppContext } from './useApp';
 
 const LEGACY_DEFAULT_WISHLIST = ['prod-1', 'prod-2'];
 const WISHLIST_TOUCHED_KEY = 'velora_wishlist_touched';
@@ -45,9 +45,8 @@ const loadJSON = (key, fallback) => {
 };
 
 // Sanitizes wishlist IDs to keep only valid, unique IDs that actually exist in the catalog
-const sanitizeWishlistIds = (rawIds) => {
+const sanitizeWishlistIds = (rawIds, catalogList = getCatalog()) => {
   if (!Array.isArray(rawIds)) return [];
-  const catalogList = getCatalog();
   if (!Array.isArray(catalogList) || catalogList.length === 0) return [];
   const validIdSet = new Set(catalogList.filter((p) => p && p.id).map((p) => p.id));
   const seen = new Set();
@@ -173,10 +172,9 @@ export const AppProvider = ({ children }) => {
   const [productsError, setProductsError] = useState(null);
 
   const catalogLoad = useRef(null);
-  const loadProducts = useCallback(async () => {
+  const fetchCatalog = useCallback(async () => {
     if (!isSupabaseConfigured) return;
-    setIsProductsLoading(true);
-    setProductsError(null);
+
     try {
       catalogLoad.current = getProducts();
       const res = await catalogLoad.current;
@@ -191,8 +189,15 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    loadProducts();
-  }, [loadProducts]);
+    fetchCatalog();
+  }, [fetchCatalog]);
+
+  const loadProducts = useCallback(() => {
+    if (!isSupabaseConfigured) return;
+    setIsProductsLoading(true);
+    setProductsError(null);
+    return fetchCatalog();
+  }, [fetchCatalog]);
 
   // Theme — VELORA is an editorial bridal luxury storefront (Light Palette)
   const [isDark, setIsDark] = useState(() => {
@@ -301,18 +306,16 @@ export const AppProvider = ({ children }) => {
 
   // Cart
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState(getInitialCart);
-  useEffect(() => {
-    setCartItems((current) =>
-      current.map((row) => {
+  const [cartRows, setCartItems] = useState(getInitialCart);
+  const cartItems = useMemo(() =>
+    cartRows.map((row) => {
         const product = catalog.find((p) => p.id === row.productId);
         const variant = product?.variants?.find((v) => v.id === row.variant?.id);
         return variant ? { ...row, product, variant } : row;
-      }),
-    );
-  }, [catalog]);
+      }), [cartRows, catalog]);
 
-  const [wishlist, setWishlist] = useState(getInitialWishlist);
+  const [savedWishlist, setWishlist] = useState(getInitialWishlist);
+  const wishlist = useMemo(() => sanitizeWishlistIds(savedWishlist, catalog), [savedWishlist, catalog]);
   const wishlistRef = useRef(wishlist);
   useEffect(() => {
     wishlistRef.current = wishlist;
@@ -385,25 +388,20 @@ export const AppProvider = ({ children }) => {
       persist(
         cartOwner,
         'cart',
-        cartItems.map(({ productId, variant, quantity, id, look }) => ({
+        cartItems.map(({ productId, variant, quantity, id }) => ({
           productId,
           variantId: variant.id,
           quantity,
           id,
-          look,
         })),
       ).catch(() => showToast('Bag changes could not sync.', 'error'));
     } else if (!user.id) {
       if (cartItems.length) localStorage.setItem('aura_cart', JSON.stringify(cartItems));
       else localStorage.removeItem('aura_cart');
     }
-  }, [cartItems, cartOwner, user.id]);
+  }, [cartItems, cartOwner, user.id, showToast]);
   useEffect(() => {
-    const clean = sanitizeWishlistIds(wishlist);
-    if (clean.length !== wishlist.length) {
-      setWishlist(clean);
-    }
-    const toSave = clean.length !== wishlist.length ? clean : wishlist;
+    const toSave = wishlist;
     if (toSave.length === 0 && !isLoggedIn) {
       localStorage.removeItem(WISHLIST_STORAGE_KEY);
     } else {
@@ -416,11 +414,10 @@ export const AppProvider = ({ children }) => {
   useEffect(() => localStorage.setItem('aura_recent', JSON.stringify(recentlyViewed)), [recentlyViewed]);
 
   // Track recently viewed whenever a product is opened
-  useEffect(() => {
-    const opened = selectedProduct || quickViewProduct;
-    if (!opened) return;
-    setRecentlyViewed((prev) => [opened.id, ...prev.filter((id) => id !== opened.id)].slice(0, 8));
-  }, [selectedProduct, quickViewProduct]);
+  const openedId = (selectedProduct || quickViewProduct)?.id;
+  if (openedId && recentlyViewed[0] !== openedId) {
+    setRecentlyViewed([openedId, ...recentlyViewed.filter(id => id !== openedId)].slice(0, 8));
+  }
 
   const toggleTheme = () => setIsDark((prev) => !prev);
 
@@ -438,7 +435,7 @@ export const AppProvider = ({ children }) => {
   );
 
   // Cart helpers
-  const addToCart = (product, variant = null, quantity = 1, look) => {
+  const addToCart = (product, variant = null, quantity = 1) => {
     const defaultVariant = {
       id: `${product.id}-default`,
       name: 'Standard Atelier Sizing',
@@ -448,7 +445,7 @@ export const AppProvider = ({ children }) => {
     const selectedVar =
       variant || (product.variants && product.variants.length > 0 ? product.variants[0] : defaultVariant);
     const existing = cartItems.find(
-      (i) => i.productId === product.id && i.variant?.id === selectedVar.id && i.look === look,
+      (i) => i.productId === product.id && i.variant?.id === selectedVar.id,
     );
     if ((existing?.quantity || 0) + quantity > (selectedVar.stock ?? Infinity))
       return showToast('No more stock for this option.', 'warning');
@@ -464,7 +461,6 @@ export const AppProvider = ({ children }) => {
           productId: product.id,
           product,
           variant: selectedVar,
-          look,
           quantity,
         },
       ]);
@@ -688,7 +684,7 @@ export const AppProvider = ({ children }) => {
           for (const row of rows || []) {
             const product = getCatalog().find((p) => p.id === row.productId);
             const variant = product?.variants?.find((v) => v.id === row.variantId);
-            if (variant && !merged.some((i) => i.variant.id === variant.id && i.look === row.look))
+            if (variant && !merged.some((i) => i.variant.id === variant.id))
               merged.push({ ...row, product, variant });
           }
           return merged;
@@ -727,7 +723,9 @@ export const AppProvider = ({ children }) => {
         setTier(null);
       }
     }
-  }, []);
+  }, [showToast]);
+
+  const goAfterAuth = React.useEffectEvent(destination => navigate(destination));
 
   // Listen to Supabase Auth State changes & restore session on page load
   useEffect(() => {
@@ -772,7 +770,7 @@ export const AppProvider = ({ children }) => {
               sessionStorage.removeItem('velora_oauth_target');
               sessionStorage.removeItem('velora_auth_target');
               setIsAuthModalOpen(false);
-              navigate(oauthDest);
+              goAfterAuth(oauthDest);
             }
           } catch {
             // ignore
@@ -856,7 +854,7 @@ export const AppProvider = ({ children }) => {
     return res;
   };
 
-  const registerUser = async ({ name, email, password, phone, weddingDate }) => {
+  const registerUser = async ({ name, email, password, phone }) => {
     if (!isAuthAvailable) {
       showToast('Accounts are temporarily unavailable.', 'error');
       return { success: false, message: 'Accounts are temporarily unavailable.' };
@@ -1061,5 +1059,3 @@ export const AppProvider = ({ children }) => {
     </AppContext.Provider>
   );
 };
-
-export const useApp = () => useContext(AppContext);

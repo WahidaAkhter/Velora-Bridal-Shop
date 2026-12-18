@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { updatePassword, formatAuthError } from '../services/authService';
 import { supabase } from '../lib/supabaseClient';
 import { Lock, Eye, EyeOff, CheckCircle2, AlertTriangle, ArrowRight, KeyRound } from 'lucide-react';
@@ -13,29 +13,13 @@ export const ResetPasswordPage = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const expired = /error=|otp_expired|access_denied|invalid/.test(window.location.hash + window.location.search);
+  const [errorMsg, setErrorMsg] = useState(expired ? 'Your password reset link has expired or has already been used. Please request a new link.' : '');
   const [isSuccess, setIsSuccess] = useState(false);
-  const [isTokenExpired, setIsTokenExpired] = useState(false);
+  const [isTokenExpired, setIsTokenExpired] = useState(expired);
 
   useEffect(() => {
-    // Check URL parameters and hash for error conditions (e.g. expired recovery link)
-    if (typeof window !== 'undefined') {
-      const hash = window.location.hash || '';
-      const search = window.location.search || '';
-      const combined = `${hash}&${search}`;
-
-      if (
-        combined.includes('error=') ||
-        combined.includes('otp_expired') ||
-        combined.includes('access_denied') ||
-        combined.includes('invalid')
-      ) {
-        setIsTokenExpired(true);
-        setErrorMsg('Your password reset link has expired or has already been used. Please request a new link.');
-      }
-    }
-
-    // Also listen for auth state recovery event
+    // Listen for auth state recovery event
     if (supabase) {
       const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
         if (event === 'PASSWORD_RECOVERY') {
@@ -111,7 +95,7 @@ export const ResetPasswordPage = () => {
             height: '48px',
             borderRadius: '50%',
             background: 'rgba(183, 110, 101, 0.1)',
-            color: '#B76E65',
+            color: '#8a473f',
             marginBottom: '16px'
           }}>
             <KeyRound size={22} />
@@ -121,7 +105,7 @@ export const ResetPasswordPage = () => {
             fontSize: '11px',
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
-            color: '#B76E65',
+            color: '#8a473f',
             fontWeight: 700,
             marginBottom: '6px'
           }}>

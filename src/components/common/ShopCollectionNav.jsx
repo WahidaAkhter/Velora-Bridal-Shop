@@ -1,7 +1,7 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 
-export const SHOP_COLLECTION_TABS = [
+const SHOP_COLLECTION_TABS = [
   { id: 'all-dresses', label: 'All Gowns', view: 'all-dresses' },
   { id: 'legacy-collection', label: 'Legacy Collection', view: 'new-dresses' },
   { id: 'signature-styles', label: 'Signature Styles', view: 'signature-styles' },

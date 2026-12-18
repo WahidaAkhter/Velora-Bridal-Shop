@@ -4216,6 +4216,7 @@ body.modal-open .hero-popout-wrapper {
 
 @media (max-width: 900px) {
   .feature-hero-card {
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
@@ -7431,6 +7432,7 @@ body.modal-open .hero-popout-wrapper {
 
 /* Pagination Bar */
 .velora-pagination-container {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11089,6 +11091,7 @@ body,
   }
 
   .pdp-gallery-column {
+    min-width: 0;
     position: static;
     flex-direction: column-reverse;
   }
@@ -11584,3 +11587,13 @@ body,
     gap: 20px;
   }
 }
+
+.legacy-gown-grid-4col .legacy-gown-card { min-width: 0; overflow-wrap: anywhere; }
+.legacy-gown-card .legacy-gown-title { white-space: normal; }
+.footer-brand-logo .crest-sub { color: inherit; }
+.velora-product-count, .velora-sort-label, .velora-dedicated-eyebrow, .editorial-kicker, .velora-seasonal-season, .velora-story-kicker, .romance-filter-count { color: #69534c; }
+
+.spotlight-open { display: block; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; }
+.spotlight-open:focus-visible { outline: 3px solid #50382e; outline-offset: -4px; }
+.luxe-btn-solid, .concierge-cta-btn, .velora-gold-button { background-color: #805440; border-color: #805440; }
+.sig-text, .legacy-gown-orig-price, .legacy-gown-subtitle, .velora-story-title, .pdp-collection-link, .guest-gate-eyebrow, .guest-gate-perk p, .velora-compare-kicker, #dream-country.is-placeholder { color: #69534c; }

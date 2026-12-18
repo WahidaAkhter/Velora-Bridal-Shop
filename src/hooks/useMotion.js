@@ -34,11 +34,9 @@ export const useReveal = (options = { rootMargin: '0px 0px -40px 0px', threshold
 export const useDelayedUnmount = (isOpen, delay = 260) => {
   const [shouldRender, setShouldRender] = useState(isOpen);
 
+  if (isOpen && !shouldRender) setShouldRender(true);
   useEffect(() => {
-    if (isOpen) {
-      setShouldRender(true);
-      return;
-    }
+    if (isOpen) return;
     const t = setTimeout(() => setShouldRender(false), delay);
     return () => clearTimeout(t);
   }, [isOpen, delay]);

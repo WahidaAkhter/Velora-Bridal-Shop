@@ -19,7 +19,7 @@ import {
   Check,
   ZoomIn
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { useCatalog } from '../services/catalogStore';
 import { useCompare } from '../hooks/useCompare';
 import { productFor, routeFor } from '../routes/routeMap';
@@ -44,7 +44,6 @@ export const ProductDetailPage = () => {
     user,
     isLoggedIn,
     setIsAppointmentModalOpen,
-    showToast
   } = useApp();
 
   const catalog = useCatalog();
@@ -315,7 +314,6 @@ export const ProductDetailPage = () => {
                 type="button"
                 className="pdp-rating-link"
                 onClick={jumpToReviews}
-                aria-label="Jump to customer reviews"
               >
                 <Star size={14} fill="#BCA07E" stroke="#BCA07E" />
                 <strong>{product.rating || '5.0'}</strong>
@@ -458,15 +456,6 @@ export const ProductDetailPage = () => {
                 </motion.button>
               )}
             </div>
-
-            {product.category !== 'accessories' && (
-              <Link
-                className="pdp-style-gown-link"
-                to={`/gown-studio?gown=${encodeURIComponent(product.slug || product.name || product.id)}`}
-              >
-                <Sparkles size={15} /> Style this gown in the Atelier
-              </Link>
-            )}
 
             {/* Atelier Service Promises */}
             <div className="pdp-atelier-promises">

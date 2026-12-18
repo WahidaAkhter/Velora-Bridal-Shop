@@ -10,7 +10,7 @@ grant update(full_name,phone) on profiles to authenticated;
 
 create table boutique_state (
  user_id uuid references auth.users on delete cascade default auth.uid(),
- section text check(section in ('cart','looks','chat')),
+ section text check(section in ('cart','chat')),
  content jsonb not null check(jsonb_typeof(content)='array' and octet_length(content::text)<2000000),
  primary key(user_id,section)
 );
@@ -43,7 +43,7 @@ $$;
 alter table vouchers add column expires_on date, add check(type<>'percentage' or value<=100);
 alter table product_variants add check(price>=0 and stock>=0);
 alter table orders add column return_status text check(return_status in ('Requested','Approved','Declined','Received')),
- add column request_key uuid unique, add column shipping_service text, add column studio_notes jsonb;
+ add column request_key uuid unique, add column shipping_service text;
 create function voucher_preview(input_code text) returns jsonb language sql stable security definer set search_path=public,pg_temp as $$
  select jsonb_build_object('code',code,'type',type,'value',value,'minSpend',min_spend,'description',description)
  from vouchers where code=upper(trim(input_code)) and active and (expires_on is null or expires_on>=current_date);
@@ -73,8 +73,7 @@ begin
    result:=create_order_internal(items,shipping,shipping_method,voucher_code,'Cash on Delivery');
    if (result->>'total')::numeric is distinct from expected_total then raise exception 'Prices changed. Refresh your bag before ordering.'; end if;
    oid:=result->>'order_id';
-   update orders set request_key=attempt,shipping_service=shipping_method,
-    studio_notes=(select jsonb_agg(jsonb_build_object('variant',i->>'variant_id','look',left(i->>'look',500))) from jsonb_array_elements(items) i where i->>'look' is not null)
+   update orders set request_key=attempt,shipping_service=shipping_method
     where id=oid;
  end if;
  return (select (to_jsonb(o)-'request_key')||jsonb_build_object('order_items',(select jsonb_agg(x) from order_items x where x.order_id=o.id)) from orders o where id=oid);

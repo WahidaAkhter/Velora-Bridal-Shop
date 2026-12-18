@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useWeddingDate } from '../../hooks/useWeddingDate';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { Calendar, Heart, X, Check, Trash2, Clock } from 'lucide-react';
 import { calcOrderBy, formatUtcDate } from '../../utils/orderBy';
 

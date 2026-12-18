@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { useCatalog } from '../../services/catalogStore';
 import { useRecentlyViewed } from '../../hooks/useRecentlyViewed';
 import { CompleteTheLook } from '../extras/CompleteTheLook';

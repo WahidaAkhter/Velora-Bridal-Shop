@@ -12,6 +12,7 @@ For the combined production build, run `npm run build` and then `npm start`. The
 | --- | --- | --- |
 | .env.local or build environment | VITE_SUPABASE_URL | Active project origin |
 | .env.local or build environment | VITE_SUPABASE_PUBLISHABLE_KEY | Browser publishable key |
+| Build environment | VITE_BOUTIQUE_EMAIL and VITE_BOUTIQUE_ADDRESS | Optional verified public contact details. Leave blank until confirmed. |
 | Build environment | SITE_URL | Public origin for sitemap generation |
 | Build environment | VITE_API_ORIGIN | Optional separate Express origin without /api |
 | Server runtime | FRONTEND_ORIGIN | Allowed web origin for a split deployment |
@@ -57,9 +58,10 @@ update public.profiles set role = 'admin' where id = '<staff-uuid>'::uuid;
 
 ## Reproduce checks
 
-- `npm test` runs isolated PostgreSQL migrations and workflow checks plus GLB parsing and recommendation tests. No hosted data is modified.
+- `npm test` runs isolated PostgreSQL migrations and workflow checks plus recommendation tests. No hosted data is modified.
 - `npm run lint -- --quiet` checks error-level findings. Run without --quiet for warnings.
 - For browser fixtures, set the two public database variables before building. A disposable value such as https://fixture.supabase.co and a nonempty dummy publishable key works for these intercepted requests. Run `npm run build`, start Express with PORT=5098, and run `npm run test:browser` in another terminal. Chrome must be installed. The test intercepts external requests, including Supabase. Set CAPTURE=true for screenshots in .taste-skill.
+- With the built server running, use `npm run test:pages` to open all registered pages, including supplemental products, in Chrome. It blocks third-party requests, checks for rendering errors and measures horizontal overflow at 390 and 1440 pixels. Set TEST_BROWSER to chrome, msedge, firefox or webkit for `npm run test:browser`. Install the relevant browsers first.
 - The workflow in [.github/workflows](../.github/workflows/boutique.yml) repeats these checks in CI. The [implementation run](https://github.com/WahidaAkhter/Velora-Bridal-Shop/actions/runs/49491162267) passed on GitHub.
 
 ## Acceptance checks requiring a connected staging project

@@ -14,13 +14,13 @@ const pages = {
   ],
   privacy: [
     'Privacy',
-    'We use your contact and delivery details to manage orders and fittings. Signed-in customers can save addresses, shopping bags, wishlists, designs and recent stylist messages across devices. Guest bags and designs use browser storage.',
+    'We use your contact and delivery details to manage orders and fittings. Signed-in customers can save addresses, shopping bags, wishlists and recent stylist messages across devices. Guest bags use browser storage.',
     'Stylist questions and recent messages may be processed by an external AI provider. Avoid sharing private details in chat. Approved reviews display the name you submit. Newsletter signup records your email separately.',
   ],
   terms: [
     'Shopping terms',
     'The final checkout shows prices in USD, delivery fees and estimated tax. The boutique confirms availability when you submit the order. Other currency displays are estimates.',
-    'Studio previews illustrate style combinations. Confirm fabric, measurements, alterations and accessories with a stylist. Only items listed in your bag are included in the order.',
+    'Confirm fabric, measurements, alterations and accessories with a stylist. Only items listed in your bag are included in the order.',
   ],
 };
 export function CareLinks() {

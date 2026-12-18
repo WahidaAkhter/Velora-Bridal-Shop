@@ -67,7 +67,7 @@ export async function readSection(user_id, section) {
 }
 export async function checkout(cart, shipping, method, code, total) {
   const payload = {
-    items: cart.map((i) => ({ variant_id: i.variant.id, quantity: i.quantity, look: i.look })),
+    items: cart.map((i) => ({ variant_id: i.variant.id, quantity: i.quantity })),
     shipping,
     shipping_method: method,
     voucher_code: code ?? null,

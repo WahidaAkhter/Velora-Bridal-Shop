@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { headerLinkFor, stylePathFor } from '../../data/routeCatalog';
 import { routeFor } from '../../routes/routeMap';
 import {
@@ -22,73 +22,9 @@ import { WeddingCountdown } from '../extras/WeddingCountdown';
 import { useWeddingDate } from '../../hooks/useWeddingDate';
 import { calcOrderBy } from '../../utils/orderBy';
 
-export const WEDDING_DRESS_CATEGORIES = [
-  {
-    title: 'BY TYPE',
-    items: [
-      'SIGNATURE STYLES',
-      'QUICK SHIP STYLES',
-      'NEW DRESSES',
-      'ALL DRESSES',
-      'ALL COLLECTIONS',
-      'SIZE CHART',
-      'LOOKBOOKS'
-    ]
-  },
-  {
-    title: 'BY SILHOUETTE',
-    items: [
-      'A-LINE',
-      'PRINCESS',
-      'BALLGOWN',
-      'FIT & FLARE',
-      'MERMAID',
-      'SHORT',
-      'CORSET',
-      'BASQUE WAIST',
-      'DROP WAIST',
-      'STATEMENT BACK'
-    ]
-  },
-  {
-    title: 'BY NECKLINE/SLEEVE',
-    items: [
-      'STRAPLESS',
-      'OFF THE SHOULDER',
-      'HIGH NECK',
-      'STRAPS',
-      'LONG SLEEVES'
-    ]
-  },
-  {
-    title: 'BY STYLE',
-    items: [
-      'MODERN',
-      'ROMANTIC',
-      'SIMPLE',
-      'ELEGANT',
-      'BOHO',
-      'FLORAL',
-      'SEXY',
-      'GLAMOROUS',
-      'SPARKLE',
-      'BEACH'
-    ]
-  },
-  {
-    title: 'BY FABRICATION',
-    items: [
-      'LACE',
-      'SATIN',
-      'TULLE',
-      'CREPE',
-      'BEADED',
-      'ORGANZA'
-    ]
-  }
-];
+import { WEDDING_DRESS_CATEGORIES } from '../../data/weddingCategories';
 
-export const ACCESSORIES_CATEGORIES = [
+const ACCESSORIES_CATEGORIES = [
   {
     title: 'BY ACCESSORY PIECE',
     items: [
@@ -129,7 +65,7 @@ export const ACCESSORIES_CATEGORIES = [
   }
 ];
 
-export const ABOUT_US_CATEGORIES = [
+const ABOUT_US_CATEGORIES = [
   {
     title: 'OUR HERITAGE',
     items: [
@@ -155,13 +91,13 @@ export const ABOUT_US_CATEGORIES = [
       'CONTACT US',
       'FLAGSHIP BOUTIQUES',
       'BOOK ATELIER FITTING',
-      'CALL +1 (800) 892-LUXE',
+      'APPOINTMENT INFORMATION',
       'Q&A KNOWLEDGE BASE'
     ]
   }
 ];
 
-export const REAL_BRIDES_CATEGORIES = [
+const REAL_BRIDES_CATEGORIES = [
   {
     title: 'FEATURED WEDDINGS',
     items: [
@@ -191,7 +127,7 @@ export const REAL_BRIDES_CATEGORIES = [
   }
 ];
 
-export const CONTACT_US_CATEGORIES = [
+const CONTACT_US_CATEGORIES = [
   {
     title: 'APPOINTMENTS',
     items: [
@@ -213,7 +149,7 @@ export const CONTACT_US_CATEGORIES = [
   {
     title: 'CONCIERGE & CARE',
     items: [
-      'CALL +1 (800) 892-LUXE',
+      'APPOINTMENT INFORMATION',
       'LIVE BRIDAL CHAT',
       'ORDER STATUS & TRACKING',
       'CARE & CLEANING GUIDE'
@@ -221,7 +157,7 @@ export const CONTACT_US_CATEGORIES = [
   }
 ];
 
-export const NAVBAR_FEATURES_DATA = {
+const NAVBAR_FEATURES_DATA = {
   'wedding-dresses': {
     title: 'Wedding Dresses',
     columns: WEDDING_DRESS_CATEGORIES
@@ -440,15 +376,6 @@ export const Header = () => {
                 WEDDING DRESSES <ChevronDown size={12} className={`chevron-mini ${activeDropdown === 'wedding-dresses' ? 'is-rotated' : ''}`} />
               </Link>
             </div>
-
-            <Link
-              to="/gown-studio"
-              className={`nav-link-item ${currentView === 'gown-studio' ? 'active' : ''}`}
-              onClick={closeMenus}
-              style={{ textDecoration: 'none' }}
-            >
-              GOWN STUDIO
-            </Link>
 
             {/* ACCESSORIES ⌵ (Link + Hover Mega-Menu) */}
             <div

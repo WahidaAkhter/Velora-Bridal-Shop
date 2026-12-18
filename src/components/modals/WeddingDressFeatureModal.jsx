@@ -1,14 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { useApp } from '../../context/AppContext';
+import React, { useState } from 'react';
+import { useApp } from '../../context/useApp';
 import { WEDDING_DRESS_OPTIONS_DATA } from '../../data/weddingDressesFeatures';
-import { WEDDING_DRESS_CATEGORIES } from '../layout/Header';
+import { WEDDING_DRESS_CATEGORIES } from '../../data/weddingCategories';
 import {
   X,
   Heart,
   ShoppingBag,
   Eye,
   Calendar,
-  Check,
   Ruler,
   BookOpen,
   ArrowRight,
@@ -33,16 +32,10 @@ export const WeddingDressFeatureModal = () => {
   } = useApp();
 
   const [measurementUnit, setMeasurementUnit] = useState('in'); // 'in' | 'cm'
-  const [activeTabOption, setActiveTabOption] = useState(null);
-
-  // Sync activeTabOption with activeWeddingDressOption
-  useEffect(() => {
-    setActiveTabOption(activeWeddingDressOption);
-  }, [activeWeddingDressOption]);
 
   if (!activeWeddingDressOption) return null;
 
-  const currentOptionKey = activeTabOption || activeWeddingDressOption;
+  const currentOptionKey = activeWeddingDressOption;
   const featureData = WEDDING_DRESS_OPTIONS_DATA[currentOptionKey] || {
     category: 'BY SILHOUETTE',
     title: currentOptionKey,
@@ -61,11 +54,9 @@ export const WeddingDressFeatureModal = () => {
 
   const handleClose = () => {
     setActiveWeddingDressOption(null);
-    setActiveTabOption(null);
   };
 
   const handleOptionSelect = (optionName) => {
-    setActiveTabOption(optionName);
     setActiveWeddingDressOption(optionName);
   };
 

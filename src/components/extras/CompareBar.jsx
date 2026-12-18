@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { useCompare } from '../../hooks/useCompare';
 import { resolveProductById } from '../../utils/catalogResolver';
 import { X, ArrowRight, Scale } from 'lucide-react';

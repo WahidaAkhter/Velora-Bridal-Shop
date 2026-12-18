@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { supabase as db } from '../lib/supabaseClient';
 import { unwrap, rpc, feedback, fittingView } from '../services/boutique';
 
@@ -341,11 +341,6 @@ export default function Desk() {
               {r.order_items.map((i) => (
                 <p key={i.id}>
                   {i.quantity} × {i.name} · {i.variant_name} · {money(i.price)}
-                </p>
-              ))}
-              {r.studio_notes?.map((i, j) => (
-                <p key={j}>
-                  {i.variant} · {i.look}
                 </p>
               ))}
             </details>

@@ -35,13 +35,8 @@ server/cache/
 public/screenshots/
 scripts/*
 !scripts/generate-sitemap.mjs
-!scripts/build-studio-glbs.mjs
-!scripts/extract-studio-layers.mjs
 !scripts/seed.mjs
 !scripts/verify-catalog.mjs
 !scripts/security-test.mjs
 !scripts/order-test.mjs
 .env.server
-
-# Local source reference, not used by the viewer
-public/images/bridal/studio-model-reference.jpeg

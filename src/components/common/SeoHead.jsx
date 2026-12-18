@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { ROUTE_SEO, ACCOUNT_TAB_SEO } from '../../data/seoConfig';
 import {
   styleRouteFor,
@@ -132,7 +132,7 @@ export const SeoHead = () => {
       });
       document.head.appendChild(script);
     }
-  }, [currentView, accountTab, selectedCategory, selectedProduct, currency]);
+  }, [currentView, accountTab, selectedCategory, selectedProduct, currency, location.pathname]);
 
   return null;
 };

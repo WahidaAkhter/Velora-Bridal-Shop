@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { useCatalog } from '../../services/catalogStore';
 
 export const FeaturedCollection = () => {
@@ -42,14 +42,15 @@ export const FeaturedCollection = () => {
   }, [animating]);
 
   // Keyboard navigation (ArrowLeft & ArrowRight)
-  useEffect(() => {
-    const handleKeyDown = (e) => {
+  const handleKeyDown = React.useEffectEvent((e) => {
+      if (e.defaultPrevented) return;
       if (e.key === 'ArrowLeft') {
         handlePrev();
       } else if (e.key === 'ArrowRight') {
         handleNext();
       }
-    };
+  });
+  useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
@@ -121,15 +122,9 @@ export const FeaturedCollection = () => {
         {/* Tall Active Spotlight Card (100% height, full opacity, SHOP ROMANCE button) */}
         <div
           className={`editorial-spotlight-card ${animating ? 'is-animating' : ''}`}
-          onClick={() => setSelectedProduct(activeGown)}
-          role="button"
-          tabIndex={0}
-          aria-label={`${activeGown.name}. Click to view details.`}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') setSelectedProduct(activeGown);
-          }}
         >
           <div className="editorial-spotlight-img-wrap">
+            <button className="spotlight-open" type="button" onClick={() => setSelectedProduct(activeGown)}>
             <img
               key={activeGown.id}
               src={activeGown.images[0]}
@@ -137,14 +132,14 @@ export const FeaturedCollection = () => {
               className="editorial-spotlight-img"
               loading="eager"
             />
+            </button>
 
             {/* SHOP ROMANCE Full-Page Button */}
             <Link
               to="/romance"
               className="editorial-shop-romance-btn"
-              onClick={(e) => e.stopPropagation()}
               style={{ textDecoration: 'none' }}
-              aria-label="Explore all VELORA Romance gowns"
+              aria-label="Shop Romance gowns"
             >
               SHOP ROMANCE
             </Link>

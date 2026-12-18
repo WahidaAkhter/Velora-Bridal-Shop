@@ -63,7 +63,6 @@ export const AccessoriesPage = () => {
               key={card.id}
               to={getCardPath(card)}
               className="velora-acc-card group"
-              aria-label={`Explore ${card.title}`}
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
               {/* Media Container - Pure, Clean Photography */}

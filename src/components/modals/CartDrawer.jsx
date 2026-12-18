@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
-import { FREE_SHIPPING_THRESHOLD } from '../../data/channels';
-import { X, ShoppingBag, Trash2, Plus, Minus, Tag, ArrowRight, CheckCircle2, Truck } from 'lucide-react';
+import { useApp } from '../../context/useApp';
+import { X, ShoppingBag, Trash2, Plus, Minus, Tag, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useDelayedUnmount } from '../../hooks/useMotion';
 
 export const CartDrawer = () => {
@@ -31,8 +30,6 @@ export const CartDrawer = () => {
   const giftCredit = getGiftCardCredit();
   const total = getCartTotal();
 
-  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const freeShipProgress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
   const handleApplyCode = async (e) => {
     e.preventDefault();
@@ -73,7 +70,7 @@ export const CartDrawer = () => {
                   <div className="item-details">
                     <span className="item-cat">{item.product.categoryName}</span>
                     <h4 className="item-name">{item.product.name}</h4>
-                    <span className="item-variant">{item.variant.name} {item.look}</span>
+                    <span className="item-variant">{item.variant.name}</span>
                     <div className="item-price-qty-row">
                       <span className="item-price">{formatPrice(item.variant.price * item.quantity)}</span>
                       <div className="small-qty-stepper">

@@ -18,7 +18,7 @@ let cachedExtendedMap = null;
  * Normalizes supplemental / curated product entries (Signature, Sashes, Color, Style features)
  * into full product detail payloads so every dress card resolves cleanly at /dresses/:slug.
  */
-const buildExtendedProducts = () => {
+export const buildExtendedProducts = () => {
   if (cachedExtendedList) return cachedExtendedList;
 
   const map = new Map();

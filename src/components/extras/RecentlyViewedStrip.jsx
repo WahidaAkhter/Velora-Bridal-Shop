@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { useRecentlyViewed } from '../../hooks/useRecentlyViewed';
 import { useCatalog } from '../../services/catalogStore';
 import { ALL_SHOP_DRESSES } from '../../data/allDressesData';

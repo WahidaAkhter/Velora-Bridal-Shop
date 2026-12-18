@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Calendar, Heart, ArrowRight } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { useCatalog } from '../services/catalogStore';
 import { collectionRouteFor } from '../routes/routeMap';
 import { SEASONAL_COLLECTIONS_DATA } from '../data/allCollectionsData';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 
 export const EditorialSplitBanner = () => {
   const { setSelectedCategory, setSearchQuery } = useApp();
@@ -18,7 +18,6 @@ export const EditorialSplitBanner = () => {
           to="/collections"
           className="split-banner-card split-card-left"
           onClick={handleResetFilters}
-          aria-label="Fall in Love Collection"
           style={{ textDecoration: 'none', color: 'inherit' }}
         >
           <div className="split-banner-media-wrap">
@@ -47,7 +46,6 @@ export const EditorialSplitBanner = () => {
           to="/dresses"
           className="split-banner-card split-card-right"
           onClick={handleResetFilters}
-          aria-label="Forever After Wedding Dresses"
           style={{ textDecoration: 'none', color: 'inherit' }}
         >
           <div className="split-banner-media-wrap">

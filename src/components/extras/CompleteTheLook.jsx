@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { getCompleteTheLook } from '../../utils/completeTheLook';
 import { ShoppingBag, Plus } from 'lucide-react';
 

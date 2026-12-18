@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import {
   SASHES_HERO_INFO,
   SASHES_PRODUCTS,
@@ -151,10 +151,10 @@ export const BeltsAndSashesPage = () => {
 
       {/* 2. Collection Main Heading & Editorial Lead */}
       <h1 className="velora-collection-heading">{sashesState.hero?.headline || SASHES_HERO_INFO.headline}</h1>
-      <p style={{ textAlign: 'center', color: '#7D736C', fontSize: '14px', maxWidth: '720px', margin: '-12px auto 14px auto', lineHeight: 1.6 }}>
+      <p style={{ textAlign: 'center', color: '#69534c', fontSize: '14px', maxWidth: '720px', margin: '-12px auto 14px auto', lineHeight: 1.6 }}>
         {sashesState.hero?.lead || SASHES_HERO_INFO.lead}
       </p>
-      <p style={{ textAlign: 'center', color: '#9C8E84', fontSize: '13px', maxWidth: '680px', margin: '0 auto 24px auto', lineHeight: 1.5 }}>
+      <p style={{ textAlign: 'center', color: '#69534c', fontSize: '13px', maxWidth: '680px', margin: '0 auto 24px auto', lineHeight: 1.5 }}>
         {sashesState.hero?.description || SASHES_HERO_INFO.description}
       </p>
 
@@ -385,7 +385,7 @@ export const BeltsAndSashesPage = () => {
                     className="legacy-gown-info"
                     onClick={() => handleCardClick(sash)}
                   >
-                    <h2 className="legacy-gown-title">{sash.name}</h2>
+                    <h2 className="legacy-gown-title"><button type="button" className="catalog-item-link">{sash.name}</button></h2>
                     {sash.subtitle && (
                       <p className="legacy-gown-subtitle">{sash.subtitle}</p>
                     )}

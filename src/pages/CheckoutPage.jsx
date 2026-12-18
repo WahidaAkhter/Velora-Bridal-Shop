@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { PageBackBar } from '../components/common/PageBackBar';
 import { Check, CreditCard, Truck, MapPin, Lock, ArrowLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -106,7 +106,7 @@ export const CheckoutPage = () => {
             spread: 70,
             origin: { y: 0.6 },
           });
-        } catch (e) {}
+        } catch { /* Animation is optional after a confirmed order. */ }
       }
     } finally {
       setIsSubmitting(false);

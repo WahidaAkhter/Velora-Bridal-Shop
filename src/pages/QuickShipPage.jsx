@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { QUICK_SHIP_GOWNS, QUICK_SHIP_HERO_INFO } from '../data/quickShipData';
 import { getQuickShipData } from '../services/api';
 import { PageBackBar } from '../components/common/PageBackBar';
@@ -229,12 +229,6 @@ export const QuickShipPage = () => {
                 onClick={() => handleCardClick(gown)}
                 onMouseEnter={() => setHoveredGownId(gown.id)}
                 onMouseLeave={() => setHoveredGownId(null)}
-                tabIndex={0}
-                role="button"
-                aria-label={`View dress: ${gown.name}`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleCardClick(gown);
-                }}
               >
                 {/* Media Container with Floating Wishlist Heart */}
                 <div className="quick-ship-media-container">
@@ -298,7 +292,7 @@ export const QuickShipPage = () => {
 
                 {/* Minimalist Centered Name (Matching Reference Layout) */}
                 <div className="quick-ship-card-info">
-                  <h2 className="quick-ship-gown-name">{gown.name}</h2>
+                  <h2 className="quick-ship-gown-name"><button type="button" className="catalog-item-link">{gown.name}</button></h2>
                   <p className="quick-ship-gown-silhouette">{gown.silhouette}</p>
                   <p className="quick-ship-gown-price">{formatPrice(gown.price)}</p>
                   <OrderByBadge product={gown} isQuickShip={true} compact={true} />

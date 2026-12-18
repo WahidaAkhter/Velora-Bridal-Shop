@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import {
   OUR_STORY_SECTIONS,
   OUR_STORY_QA_LIST,
@@ -11,6 +11,9 @@ import { routeFor } from '../routes/routeMap';
 import { PageBackBar } from '../components/common/PageBackBar';
 import { Plus, Minus, ArrowRight, MapPin, Phone, Mail, Calendar } from 'lucide-react';
 import '../styles/luxe-bridal.css';
+
+const contactEmail = import.meta.env.VITE_BOUTIQUE_EMAIL?.trim();
+const address = import.meta.env.VITE_BOUTIQUE_ADDRESS?.trim();
 
 export const OurStoryPage = () => {
   const location = useLocation();
@@ -236,7 +239,7 @@ export const OurStoryPage = () => {
       {/* 5. Dedicated Contact Us Section Inside Our Story */}
       <section className="story-contact-section" id="story-contact-section" aria-label="Contact Our Atelier">
         <div className="story-contact-card">
-          <span className="appointment-eyebrow" style={{ color: '#B76E65', letterSpacing: '0.2em' }}>
+          <span className="appointment-eyebrow" style={{ color: '#894438', letterSpacing: '0.2em' }}>
             ATELIER CONCIERGE & CARE
           </span>
           <h2 className="appointment-title" style={{ fontSize: '32px', margin: '8px 0 14px' }}>
@@ -268,14 +271,14 @@ export const OurStoryPage = () => {
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <MapPin size={15} style={{ color: '#B76E65', flexShrink: 0 }} />
               <span>
-                <strong>Visit Our Boutique:</strong> 123 Bridal Lane, New York, NY 10001
+                {address || 'Visits by confirmed appointment'}
               </span>
             </div>
             <span style={{ color: '#D4C4B7' }}>•</span>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
               <Phone size={15} style={{ color: '#B76E65', flexShrink: 0 }} />
               <span>
-                <strong>Concierge:</strong> (123) 456-7890
+                {contactEmail || 'Appointment times shown in New York time'}
               </span>
             </div>
           </div>
@@ -289,10 +292,7 @@ export const OurStoryPage = () => {
                 </h4>
               </div>
               <p style={{ fontSize: '12.5px', color: '#6C5B56', lineHeight: 1.65, margin: 0 }}>
-                • <strong>New York Flagship:</strong> 123 Bridal Lane, New York, NY 10001<br />
-                • <strong>Paris Atelier:</strong> 18 Rue Saint-Honoré<br />
-                • <strong>London Studio:</strong> 45 Mayfair Boulevard<br />
-                • <strong>Sydney Showroom:</strong> Gold Coast Design Suite
+                {address || 'Confirm your appointment location with the boutique before travelling.'}
               </p>
             </div>
 
@@ -304,10 +304,7 @@ export const OurStoryPage = () => {
                 </h4>
               </div>
               <p style={{ fontSize: '12.5px', color: '#6C5B56', lineHeight: 1.65, margin: 0 }}>
-                • <strong>Concierge Direct:</strong> (123) 456-7890<br />
-                • <strong>Toll-Free Hotline:</strong> +1 (800) 892-LUXE<br />
-                • <strong>Email:</strong> concierge@velorabridal.com<br />
-                • <strong>Hours:</strong> Mon – Sat: 9:00 AM – 7:00 PM EST
+                {contactEmail || 'Request a fitting below and include your questions in the booking notes.'}
               </p>
             </div>
 
@@ -319,7 +316,7 @@ export const OurStoryPage = () => {
                 </h4>
               </div>
               <p style={{ fontSize: '12.5px', color: '#6C5B56', lineHeight: 1.65, margin: 0 }}>
-                Reserve a private 1-on-1 champagne fitting with Master Bridal Stylist Chloe Laurent at our 123 Bridal Lane boutique or schedule a virtual styling session.
+                Choose an available time for your fitting. You can review signed-in bookings in your account.
               </p>
             </div>
           </div>
@@ -333,14 +330,14 @@ export const OurStoryPage = () => {
             >
               BOOK AN ATELIER APPOINTMENT
             </button>
-            <a
-              href="mailto:concierge@velorabridal.com?subject=Bridal%20Inquiry%20-%20VELORA%20Atelier"
+            {contactEmail && <a
+              href={"mailto:" + contactEmail}
               className="velora-outline-contact-btn"
               style={{ padding: '14px 32px', fontSize: '12px', textDecoration: 'none' }}
             >
               <Mail size={14} />
               <span>SEND EMAIL INQUIRY</span>
-            </a>
+            </a>}
           </div>
         </div>
       </section>

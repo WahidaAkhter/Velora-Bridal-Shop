@@ -1,5 +1,5 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { Heart, ShoppingBag, Compass, Eye } from 'lucide-react';
 
 export const SharedWishlistView = ({ sharedData, onDismiss }) => {

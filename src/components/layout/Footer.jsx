@@ -68,7 +68,7 @@ export const Footer = () => {
         <div className="footer-main-grid">
           {/* Brand Logo Block */}
           <div className="footer-brand-block">
-            <Link to="/" className="footer-brand-logo" aria-label="VELORA Bridal Home" style={{ textDecoration: 'none' }}>
+            <Link to="/" className="footer-brand-logo" style={{ textDecoration: 'none' }}>
               <div className="footer-logo-wordmark">
                 <span className="logo-word-left">VEL</span>
                 <span className="logo-crest">

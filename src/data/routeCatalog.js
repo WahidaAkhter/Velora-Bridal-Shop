@@ -510,7 +510,7 @@ export const headerLinkFor = (featureKey, colTitle, item) => {
 
   if (featureKey === 'about' || featureKey === 'our-story') {
     if (item === 'BOOK ATELIER FITTING') return { action: 'appointment' };
-    if (item === 'CONTACT US' || item === 'FLAGSHIP BOUTIQUES' || item === 'CALL +1 (800) 892-LUXE') {
+    if (item === 'CONTACT US' || item === 'FLAGSHIP BOUTIQUES' || item === 'APPOINTMENT INFORMATION') {
       return { to: '/our-story#story-contact-section' };
     }
     if (item === 'Q&A KNOWLEDGE BASE') return { to: '/our-story#story-qa' };

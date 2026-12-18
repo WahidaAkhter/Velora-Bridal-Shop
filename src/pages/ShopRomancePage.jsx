@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { routeFor } from '../routes/routeMap';
 import { PageBackBar } from '../components/common/PageBackBar';
 import {

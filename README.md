@@ -1,11 +1,10 @@
 # VELORA Atelier
 
-A bridal shop built with React, Vite, Express, Supabase and Three.js. The ordering flow uses cash on delivery. The database deployment and public hosting still require configuration.
+A bridal shop built with React, Vite, Express and Supabase. The ordering flow uses cash on delivery. The database deployment and public hosting still require configuration.
 
 - [Internship report, feature list, diagrams and screenshots](docs/INTERNSHIP-REPORT.md)
 - [Setup, environment, database deployment, staff access and API reference](docs/OPERATIONS.md)
 - [Latest SQL migration](supabase/migrations/008_boutique.sql)
-- [Model attribution](MODEL_ASSET_CREDITS.md)
 
 ## Development
 
@@ -16,7 +15,6 @@ Use Node 24. Install dependencies with `npm ci` and `npm ci --prefix server`. Fo
 | Route | Operation |
 | --- | --- |
 | /dresses | Browse, filter and compare the catalog |
-| /gown-studio | Preview, save and compare looks |
 | /checkout | Review address, delivery and COD total |
 | /account/orders | Review invoices, shipment references, cancellations and returns |
 | /account/appointments | Review and cancel fitting requests |
@@ -25,11 +23,11 @@ Use Node 24. Install dependencies with `npm ci` and `npm ci --prefix server`. Fo
 
 ## Checks
 
-Run `npm test` to check isolated PostgreSQL workflows and GLB assets. Run `npm run lint` to review code warnings. The [browser test](tests/browser.mjs) uses intercepted responses and local Chrome. See the runbook for the required build configuration and port.
+Run `npm test` to check isolated PostgreSQL workflows and product recommendations. Run `npm run lint` to review code warnings. The [browser test](tests/browser.mjs) uses intercepted responses and local Chrome. See the runbook for the required build configuration and port.
 
 ## Existing design and implementation notes
 
-The original storefront includes responsive collection pages, editorial imagery, recently viewed items, size conversion, quick views, shareable wishlists, a wedding countdown, product metadata and sitemap generation. The stylist supports a local Ollama server or a server-side OpenRouter connection. Gown Studio combines layered photographs and illustrative garment meshes.
+The original storefront includes responsive collection pages, editorial imagery, recently viewed items, size conversion, quick views, shareable wishlists, a wedding countdown, product metadata and sitemap generation. The stylist supports a local Ollama server or a server-side OpenRouter connection.
 
 ### 1. Fatal Runtime Exceptions & Bug Fixes
 - **Product Detail Modal Crash Fix:** 

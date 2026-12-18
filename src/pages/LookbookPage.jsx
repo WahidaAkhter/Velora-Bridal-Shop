@@ -1,6 +1,7 @@
+import { rpc } from '../services/boutique';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { MONIQUE_LOOKBOOK_SPRING_2025 } from '../data/moniqueSpring2025Data';
 import {
   Maximize2,
@@ -37,24 +38,6 @@ export const LookbookPage = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Keyboard navigation for modal
-  useEffect(() => {
-    if (!activeModalLook) return;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setActiveModalLook(null);
-      } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
-        goToNextLook();
-      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-        goToPrevLook();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeModalLook]);
-
   // Modal navigation handlers
   const goToNextLook = () => {
     if (!activeModalLook) return;
@@ -75,6 +58,23 @@ export const LookbookPage = () => {
       setActiveModalLook(imageLooks[totalImageLooks - 1]); // Loop to end
     }
   };
+
+
+  // Keyboard navigation for modal
+  const handleKeyDown = React.useEffectEvent((e) => {
+      if (!activeModalLook) return;
+      if (e.key === 'Escape') {
+        setActiveModalLook(null);
+      } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        goToNextLook();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        goToPrevLook();
+      }
+  });
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Filter items
   const filteredItems = MONIQUE_LOOKBOOK_SPRING_2025.filter((item) => {
@@ -106,14 +106,25 @@ export const LookbookPage = () => {
     }
   };
 
-  const handleVipSubmit = (e) => {
+  const [saving, setSaving] = useState(false);
+  const handleVipSubmit = async (e) => {
     e.preventDefault();
     if (!vipEmail || !vipEmail.includes('@')) {
       if (showToast) showToast('Please enter a valid email address.');
       return;
     }
-    setVipSuccess(true);
-    if (showToast) showToast("You're on the VIP list! Exclusive early lookbook access sent.");
+    if (saving) return;
+    setSaving(true);
+    try {
+      await rpc('subscribe', {address: vipEmail.trim()});
+      setVipSuccess(true);
+    } catch {
+      showToast('Could not save your subscription. Please try again.', 'error');
+      return;
+    } finally {
+      setSaving(false);
+    }
+    if (showToast) showToast("You're on the VIP list! Your subscription is saved.");
   };
 
   const currentModalIndex = activeModalLook
@@ -471,7 +482,7 @@ export const LookbookPage = () => {
                 className="velora-vip-input"
                 aria-label="Email address for lookbook updates"
               />
-              <button type="submit" className="velora-vip-submit-btn">
+              <button type="submit" disabled={saving} className="velora-vip-submit-btn">
                 <span>REQUEST TRUNK SHOW ACCESS</span>
                 <ArrowRight size={15} />
               </button>
@@ -483,7 +494,7 @@ export const LookbookPage = () => {
               </div>
               <div>
                 <strong>You're on the exclusive VIP list!</strong>
-                <p>We've sent early trunk show invitations to {vipEmail}.</p>
+                <p>We saved {vipEmail} for trunk show updates.</p>
               </div>
             </div>
           )}

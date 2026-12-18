@@ -1,18 +1,18 @@
-import { chromium } from 'playwright-core';
+import { chromium, firefox, webkit } from 'playwright-core';
 import { loadEnv } from 'vite';
 import { PRODUCTS } from '../src/data/products.js';
 import assert from 'node:assert/strict';
 const origin = process.env.TEST_ORIGIN || 'http://localhost:5098';
 const host = new URL(loadEnv('production', '.').VITE_SUPABASE_URL).hostname;
-const browser = await chromium.launch({
-  channel: 'chrome',
+const engine = process.env.TEST_BROWSER || 'chrome';
+const browser = await ({ chrome: chromium, msedge: chromium, firefox, webkit })[engine].launch({
+  ...(['chrome','msedge'].includes(engine) ? {channel:engine} : {}),
   headless: true,
-  args: ['--enable-unsafe-swiftshader'],
 });
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
-page.setDefaultTimeout(4500);
+page.setDefaultTimeout(12000);
 const product = PRODUCTS.find((p) => p.id === 'gown-ward');
 const variant = product.variants[0];
 const uid = crypto.randomUUID();
@@ -61,7 +61,7 @@ await page.route('**/*', (r) => {
   if (u.origin === origin) return r.continue();
   if (u.hostname !== host) return r.abort();
   const table = u.pathname.split('/').at(-1);
-  const profile = { id: uid, role: 'admin', full_name: 'Studio staff' };
+  const profile = { id: uid, role: 'admin', full_name: 'Boutique staff' };
   const rows = {
     products: [{ ...product, product_variants: product.variants }],
     product_variants: product.variants.map((v) => ({ ...v, product_id: product.id })),
@@ -95,7 +95,7 @@ await page.route('**/*', (r) => {
 try {
   await page.addInitScript(
     ({ host, session, product, variant }) => {
-      if (location.pathname === '/admin')
+      if (location.pathname === '/admin' || location.pathname.startsWith('/account/'))
         localStorage.setItem('sb-' + host.split('.')[0] + '-auth-token', JSON.stringify(session));
       if (location.pathname === '/checkout')
         localStorage.setItem(
@@ -129,7 +129,7 @@ try {
   await page.getByRole('navigation').getByText('Overview', { exact: true }).click();
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'Horizontal overflow at ' + width);
     if (process.env.CAPTURE) await page.screenshot({ path: '.taste-skill/admin' + width + '.png' });
     console.log(width, await page.evaluate(() => document.documentElement.scrollWidth));
   }
@@ -145,19 +145,16 @@ try {
     'Subscribers',
   ])
     await page.locator('nav').getByText(t, { exact: true }).click();
-  for (const path of ['/delivery', '/privacy', '/terms', '/returns', '/gown-studio', '/dresses']) {
+  for (const tab of ['overview','orders','addresses','wishlist','appointments','vouchers']) {
+    await page.goto(origin + '/account/' + tab, {waitUntil:'domcontentloaded'});
+    await page.locator('.tab-link.active').first().waitFor();
+    assert.equal(new URL(page.url()).pathname, '/account/' + tab);
+  }
+  console.log('Account tabs opened');
+  for (const path of ['/delivery', '/privacy', '/terms', '/returns', '/dresses']) {
     await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     await page.locator('main').first().waitFor();
-    if (path === '/gown-studio') {
-      await page.getByRole('tab', { name: '3D Mannequin' }).click();
-      await page.locator('.studio-preview-stage canvas').first().waitFor({ timeout: 10000 });
-      await page.waitForFunction(
-        () => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('.glb')).length >= 2,
-      );
-      assert(await page.locator('.studio-three-canvas').evaluate(el=>el.clientWidth>el.parentNode.clientWidth*0.85))
-      if (process.env.CAPTURE)
-        await page.locator('.studio-preview-stage').screenshot({ path: '.taste-skill/model.png' });
-    }
+    await page.getByText('Loading page…', {exact:true}).waitFor({state:'hidden'});
     console.log(
       path,
       await page

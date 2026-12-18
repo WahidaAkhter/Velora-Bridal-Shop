@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import {
   COLLECTIONS_HERO_DATA,
   SEASONAL_COLLECTIONS_DATA,
@@ -100,7 +100,6 @@ export const AllCollectionsPage = () => {
               key={col.id}
               to={collectionPathFor(col.id)}
               className="velora-seasonal-card"
-              aria-label={`Explore ${col.name}`}
               style={{ textDecoration: 'none', color: 'inherit' }}
             >
               <div className="velora-seasonal-media">
@@ -146,7 +145,6 @@ export const AllCollectionsPage = () => {
               key={card.id}
               to={stylePathFor(card.filterValue === 'all' ? card.title : card.filterValue)}
               className="velora-shape-cta-card"
-              aria-label={`Browse ${card.title} wedding dresses`}
               style={{ textDecoration: 'none' }}
             >
               <div

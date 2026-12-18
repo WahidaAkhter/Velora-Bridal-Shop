@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Calendar, ArrowRight, Sparkles, MapPin } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { realBrideSlugFor } from '../routes/routeMap';
 import { REAL_BRIDE_FEATURES, findRealBrideFeature } from '../data/routeCatalog';
 import { OUR_STORY_SECTIONS } from '../data/ourStoryData';

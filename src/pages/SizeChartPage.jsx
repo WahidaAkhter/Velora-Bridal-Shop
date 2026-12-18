@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Ruler, Scissors, Calendar, ArrowRight } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { WEDDING_DRESS_OPTIONS_DATA } from '../data/weddingDressesFeatures';
 import { PageBackBar } from '../components/common/PageBackBar';
 import '../styles/luxe-bridal.css';
@@ -92,7 +92,7 @@ export const SizeChartPage = () => {
           </div>
         </div>
 
-        <div className="sizing-table-wrapper">
+        <div className="sizing-table-wrapper" role="region" aria-label="Size chart" tabIndex={0}>
           <table className="atelier-sizing-table">
             <thead>
               <tr>

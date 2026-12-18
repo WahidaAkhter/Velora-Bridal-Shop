@@ -1,12 +1,12 @@
 import {CustomerCare} from './components/common/CustomerCare'
 import {lazy,Suspense} from 'react'
 import './styles/boutique.css'
-const GownStudioPage=lazy(()=>import('./pages/GownStudioPage'))
 const Desk=lazy(()=>import('./pages/Desk'))
 import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
-import { AppProvider, useApp } from './context/AppContext';
+import { AppProvider } from './context/AppContext';
+import { useApp } from './context/useApp';
 // Layout Components
 import { Header, Footer } from './components/layout';
 
@@ -23,28 +23,25 @@ import {
 import { ProductGrid } from './components/product';
 
 // Pages
-import {
-  AccountPage,
-  CheckoutPage,
-  QuickShipPage,
-  SignatureStylesPage,
-  LegacyCollectionPage,
-  LookbookPage,
-  AllCollectionsPage,
-  AccessoriesPage,
-  BeltsAndSashesPage,
-  OurStoryPage,
-  SizeChartPage,
-  StyleFeaturePage,
-  AccessoryCategoryPage,
-  CollectionDetailPage,
-  RealBridesPage,
-  ProductDetailPage,
-
-  ShopRomancePage,
-  NotFoundPage,
-  ResetPasswordPage
-} from './pages';
+const AccountPage = lazy(() => import('./pages/AccountPage').then(module => ({ default: module.AccountPage })))
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then(module => ({ default: module.CheckoutPage })))
+const QuickShipPage = lazy(() => import('./pages/QuickShipPage').then(module => ({ default: module.QuickShipPage })))
+const SignatureStylesPage = lazy(() => import('./pages/SignatureStylesPage').then(module => ({ default: module.SignatureStylesPage })))
+const LegacyCollectionPage = lazy(() => import('./pages/LegacyCollectionPage').then(module => ({ default: module.LegacyCollectionPage })))
+const LookbookPage = lazy(() => import('./pages/LookbookPage').then(module => ({ default: module.LookbookPage })))
+const AllCollectionsPage = lazy(() => import('./pages/AllCollectionsPage').then(module => ({ default: module.AllCollectionsPage })))
+const AccessoriesPage = lazy(() => import('./pages/AccessoriesPage').then(module => ({ default: module.AccessoriesPage })))
+const BeltsAndSashesPage = lazy(() => import('./pages/BeltsAndSashesPage').then(module => ({ default: module.BeltsAndSashesPage })))
+const OurStoryPage = lazy(() => import('./pages/OurStoryPage').then(module => ({ default: module.OurStoryPage })))
+const SizeChartPage = lazy(() => import('./pages/SizeChartPage').then(module => ({ default: module.SizeChartPage })))
+const StyleFeaturePage = lazy(() => import('./pages/StyleFeaturePage').then(module => ({ default: module.StyleFeaturePage })))
+const AccessoryCategoryPage = lazy(() => import('./pages/AccessoryCategoryPage').then(module => ({ default: module.AccessoryCategoryPage })))
+const CollectionDetailPage = lazy(() => import('./pages/CollectionDetailPage').then(module => ({ default: module.CollectionDetailPage })))
+const RealBridesPage = lazy(() => import('./pages/RealBridesPage').then(module => ({ default: module.RealBridesPage })))
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage').then(module => ({ default: module.ProductDetailPage })))
+const ShopRomancePage = lazy(() => import('./pages/ShopRomancePage').then(module => ({ default: module.ShopRomancePage })))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(module => ({ default: module.NotFoundPage })))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then(module => ({ default: module.ResetPasswordPage })))
 
 // Modals & Drawers
 import {
@@ -69,6 +66,7 @@ import './styles/motion.css';
 import './styles/responsive.css';
 import './styles/luxe-bridal.css';
 import './styles/extras.css';
+import './styles/legibility.css';
 
 const MainContent = () => {
   const location = useLocation();
@@ -163,9 +161,11 @@ const MainContent = () => {
       <SeoHead />
       
       {/* 1. Header with Top Announcement Bar & Main Navbar */}
+      <a href="#main-content" className="skip-content">Skip to main content</a>
       <Header />
 
-      <main className="main-content-body">
+      <main className="main-content-body" id="main-content" tabIndex={-1}>
+        <Suspense fallback={<p role="status">Loading page…</p>}>
         {sharedWishlist?.isShared ? (
           <SharedWishlistView
             sharedData={sharedWishlist}
@@ -193,7 +193,6 @@ const MainContent = () => {
             )}
 
             {currentView === 'all-dresses' && <ProductGrid />}
-            {currentView === 'gown-studio' && <Suspense fallback={<p role="status">Opening Gown Studio…</p>}><GownStudioPage key={user.id||"guest"} /></Suspense>}
             {currentView === 'product-detail' && (
               <ProductDetailPage key={selectedProduct?.id || location.pathname} />
             )}
@@ -219,6 +218,7 @@ const MainContent = () => {
             {currentView === 'not-found' && <NotFoundPage />}
           </>
         )}
+        </Suspense>
       </main>
 
       {/* 7. Footer Strip */}
@@ -239,7 +239,7 @@ const MainContent = () => {
       <CartDrawer />
       <CompareBar />
       <Toast />
-      {currentView!=='gown-studio'&&<BridalStylistChat key={user.id||'guest'} />}
+      <BridalStylistChat key={user.id||'guest'} />
 
       {showBackToTop && !anyOverlayOpen && (
         <button

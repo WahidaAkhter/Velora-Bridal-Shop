@@ -1,12 +1,12 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { useCatalog } from '../../services/catalogStore';
 import { PageBackBar } from '../common/PageBackBar';
 import { Heart, X, Scale } from 'lucide-react';
 import { useCompare } from '../../hooks/useCompare';
 import { matchGownSearchStrict, getSilhouetteKey, SILHOUETTE_DEFINITIONS } from '../../utils/searchMatcher';
 
-export const SILHOUETTE_OPTIONS = [
+const SILHOUETTE_OPTIONS = [
   'All Silhouettes',
   'A-Line',
   'Princess',
@@ -20,7 +20,7 @@ export const SILHOUETTE_OPTIONS = [
   'Statement Back'
 ];
 
-export const NECKLINE_OPTIONS = [
+const NECKLINE_OPTIONS = [
   'All Necklines',
   'Strapless',
   'Off The Shoulder',
@@ -29,7 +29,7 @@ export const NECKLINE_OPTIONS = [
   'Long Sleeves'
 ];
 
-export const STYLE_OPTIONS = [
+const STYLE_OPTIONS = [
   'All Styles',
   'Modern',
   'Romantic',
@@ -43,7 +43,7 @@ export const STYLE_OPTIONS = [
   'Beach'
 ];
 
-export const FABRIC_OPTIONS = [
+const FABRIC_OPTIONS = [
   'All Fabrics',
   'Lace',
   'Satin',
@@ -53,7 +53,7 @@ export const FABRIC_OPTIONS = [
   'Organza'
 ];
 
-export const ACCESSORY_OPTIONS = [
+const ACCESSORY_OPTIONS = [
   'All Accessories',
   'Veils',
   'Trains',
@@ -204,9 +204,12 @@ export const ProductGrid = () => {
   }, [catalog, selectedCategory, selectedSilhouette, selectedNeckline, selectedStyle, selectedFabric, selectedAccessory, priceRange, searchQuery, sortBy]);
 
   // Reset to page 1 whenever filters change
-  useEffect(() => {
+  const filterKey = JSON.stringify([selectedCategory, selectedSilhouette, selectedNeckline, selectedStyle, selectedFabric, selectedAccessory, searchQuery, priceRange, sortBy]);
+  const [previousFilters, setPreviousFilters] = useState(filterKey);
+  if (previousFilters !== filterKey) {
+    setPreviousFilters(filterKey);
     setCurrentPage(1);
-  }, [selectedCategory, selectedSilhouette, selectedNeckline, selectedStyle, selectedFabric, selectedAccessory, searchQuery, priceRange, sortBy]);
+  }
 
   const totalPages = Math.ceil(filtered.length / pageSize) || 1;
   const paginatedDresses = useMemo(() => {
@@ -288,7 +291,7 @@ export const ProductGrid = () => {
               ? `${selectedSilhouette.toUpperCase()} GOWNS`
               : 'ALL DRESSES'}
           </h1>
-          <p style={{ textAlign: 'center', color: '#7D736C', fontSize: '14px', maxWidth: '640px', margin: '-12px auto 24px auto', lineHeight: 1.6 }}>
+          <p style={{ textAlign: 'center', color: '#69534c', fontSize: '14px', maxWidth: '640px', margin: '-12px auto 24px auto', lineHeight: 1.6 }}>
             {selectedCategory === 'accessories' || selectedAccessory !== 'All Accessories'
               ? 'Handcrafted veils, detachable royal trains, mock-neck lace jackets, sheer capes, and bespoke bridal accents designed to complete your wedding day look.'
               : 'Discover our complete bridal collection featuring hand-appliquéd lace, basque corsetry, dramatic drop waists, and ethereal silhouettes inspired by European haute couture.'}
@@ -422,7 +425,7 @@ export const ProductGrid = () => {
           type="button"
           className="velora-filter-btn"
           onClick={() => setIsFilterDrawerOpen(true)}
-          aria-label="Open filters drawer"
+          aria-label="Filter"
         >
           <span>Filter</span>
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -544,12 +547,6 @@ export const ProductGrid = () => {
                 key={gown.id}
                 className="velora-gown-card"
                 onClick={() => setSelectedProduct(gown)}
-                tabIndex={0}
-                role="button"
-                aria-label={`View ${gown.name} wedding gown details`}
-                onKeyDown={(e) => {
-                  if(e.target===e.currentTarget && ['Enter',' '].includes(e.key)){e.preventDefault();setSelectedProduct(gown)}
-                }}
               >
                 {/* Image Media Box (Aspect Ratio 3/4) */}
                 <div className="velora-gown-media">
@@ -610,7 +607,7 @@ export const ProductGrid = () => {
 
                 {/* Minimalist Centered Title Under Card (Exact Reference Image) */}
                 <div className="velora-gown-caption">
-                  <h2 className="velora-gown-name">{gown.name}</h2>
+                  <h2 className="velora-gown-name"><button type="button" className="catalog-item-link">{gown.name}</button></h2>
                 </div>
               </article>
             );
@@ -619,7 +616,7 @@ export const ProductGrid = () => {
       ) : (
         <div style={{ textAlign: 'center', padding: '80px 20px', background: '#FFFFFF', borderRadius: '4px', margin: '40px 0' }}>
           <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '22px', marginBottom: '10px' }}>No wedding dresses match your selection</h3>
-          <p style={{ color: '#7D736C', fontSize: '14px', marginBottom: '24px' }}>Try clearing your filters or return to explore our complete storefront.</p>
+          <p style={{ color: '#69534c', fontSize: '14px', marginBottom: '24px' }}>Try clearing your filters or return to explore our complete storefront.</p>
           <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <button
               type="button"

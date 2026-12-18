@@ -16,10 +16,7 @@ export const LEGACY_COLLECTION_GOWNS = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle3-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/e24cb449-cd38-4963-8669-051e11ffb9e8?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Fit & Flare / Basque Waist",
@@ -137,10 +134,7 @@ export const LEGACY_COLLECTION_GOWNS = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/04/ML26832_Opera1-1875x2500.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/04/ML26832_Opera1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera2-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/e5186693-a9de-4fe6-89de-649b0b1fc2cd?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-Line Ballgown / Basque Waist",
@@ -258,10 +252,7 @@ export const LEGACY_COLLECTION_GOWNS = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari2-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari3-768x1024-381x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/99c79b18-71d6-4c80-a169-8ccee440552d?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-Line / Basque Corset",
@@ -730,10 +721,7 @@ export const LEGACY_COLLECTION_GOWNS = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee3-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/139210db-a762-4541-b05c-30b79582d8d5?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Soft A-Line / Basque Corset",
@@ -1083,10 +1071,7 @@ export const LEGACY_COLLECTION_GOWNS = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35474-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35480-768x1024-381x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/73c01b61-e942-4d72-9717-cb84f76da85d?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Princess Ballgown / Basque Waist",
@@ -1202,10 +1187,7 @@ export const LEGACY_COLLECTION_GOWNS = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-1875x2500.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26800_Ombre1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-1875x2500.jpg",
-      "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26800_Ombre1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26800_Ombre2-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-1875x2500.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/eac6f3e6-3af9-4690-89a8-3860d1095984?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Ballgown / Sculpted Basque Waist",

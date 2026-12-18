@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { COLOR_DRESSES } from '../../data/products';
 import { useCatalog } from '../../services/catalogStore';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -8,7 +8,7 @@ export const ShopByColor = () => {
   const { setSelectedProduct } = useApp();
   const catalog = useCatalog();
   const [currentIndex, setCurrentIndex] = useState(2); // Start with romantic Blush Pink in center
-  const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const [isAutoPlay] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const autoPlayRef = useRef(null);
   const sectionRef = useRef(null);

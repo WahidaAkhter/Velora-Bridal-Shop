@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import {
   LEGACY_COLLECTION_GOWNS,
   LEGACY_FILTER_SHAPES,
@@ -180,7 +180,7 @@ export const LegacyCollectionPage = () => {
       <h1 className="velora-collection-heading">
         {isNewDresses ? 'NEW DRESSES' : 'LEGACY COLLECTION'}
       </h1>
-      <p style={{ textAlign: 'center', color: '#7D736C', fontSize: '14px', maxWidth: '680px', margin: '-12px auto 24px auto', lineHeight: 1.6 }}>
+      <p style={{ textAlign: 'center', color: '#69534c', fontSize: '14px', maxWidth: '680px', margin: '-12px auto 24px auto', lineHeight: 1.6 }}>
         {isNewDresses
           ? 'Fresh from our Paris & Sydney ateliers — discover our newest 2025 / 2026 couture bridal arrivals featuring sculptural basque waists, dramatic drop corsetry, and hand-embroidered trains.'
           : 'The 2025 / 2026 Haute Couture Era — Sculptural basque waists, dramatic drop corsetry, sheer chantilly sleeves, and hand-embroidered royal trains designed to make your wedding day unforgettable.'}
@@ -432,7 +432,7 @@ export const LegacyCollectionPage = () => {
                     className="legacy-gown-info"
                     onClick={() => handleCardClick(gown)}
                   >
-                    <h2 className="legacy-gown-title">{gown.name}</h2>
+                    <h2 className="legacy-gown-title"><button type="button" className="catalog-item-link">{gown.name}</button></h2>
                     {gown.subtitle && (
                       <p className="legacy-gown-subtitle">{gown.subtitle}</p>
                     )}

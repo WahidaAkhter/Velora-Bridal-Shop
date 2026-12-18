@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Heart, ShoppingBag, Eye, Calendar, ArrowRight } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { useCatalog } from '../services/catalogStore';
 import { accessoryRouteFor } from '../routes/routeMap';
 import { matchGownSearchStrict } from '../utils/searchMatcher';

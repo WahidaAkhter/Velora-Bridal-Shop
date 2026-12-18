@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { persist, readSection } from '../services/boutique';
 
 // Consumers are keyed by account so late reads cannot change another session.

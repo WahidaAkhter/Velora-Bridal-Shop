@@ -54,7 +54,7 @@ set role anon;`);
   );
   assert.equal((await one('select is_default from addresses')).is_default, true);
   await exec(
-    "insert into boutique_state(section,content) values('looks','[]');insert into product_reviews(product_id,author,rating,comment)values('p','Buyer',4,'Nice');select subscribe('Buyer@example.org');select subscribe('buyer@example.org')",
+    "insert into boutique_state(section,content) values('cart','[]');insert into product_reviews(product_id,author,rating,comment)values('p','Buyer',4,'Nice');select subscribe('Buyer@example.org');select subscribe('buyer@example.org')",
   );
   await one(
     `select new_listing('{"name":"New","slug":"new","image":"sample","category":"bridal","category_name":"Bridal","price":100,"stock":1}')`,

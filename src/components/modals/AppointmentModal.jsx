@@ -1,7 +1,7 @@
 import { rpc, feedback } from '../../services/boutique';
 import React, { useState } from 'react';
 import { X, Calendar, CheckCircle2 } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import confetti from 'canvas-confetti';
 
 export const AppointmentModal = ({ onClose }) => {
@@ -27,10 +27,14 @@ export const AppointmentModal = ({ onClose }) => {
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState('');
   const [retry, setRetry] = useState(0);
+  const refreshSlots = (changes = {}) => {
+    setSlots([]);
+    setIssue('');
+    setFormData(f => ({ ...f, ...changes, timeSlot: '' }));
+    setRetry(n => n + 1);
+  };
   React.useEffect(() => {
     let active = true;
-    setSlots([]);
-    setFormData((f) => ({ ...f, timeSlot: '' }));
     if (formData.appointmentDate)
       rpc('fitting_slots', { day: formData.appointmentDate, experience: formData.service })
         .then((times) => {
@@ -54,7 +58,7 @@ export const AppointmentModal = ({ onClose }) => {
       setSubmitted(await addAppointment(formData));
     } catch (e) {
       showToast(feedback(e), 'error');
-      setRetry((n) => n + 1);
+      refreshSlots();
       return;
     } finally {
       setBusy(false);
@@ -144,7 +148,7 @@ export const AppointmentModal = ({ onClose }) => {
                     type="date"
                     required
                     value={formData.appointmentDate}
-                    onChange={(e) => setFormData({ ...formData, appointmentDate: e.target.value })}
+                    onChange={(e) => refreshSlots({ appointmentDate: e.target.value })}
                   />
                 </div>
                 <div className="form-group">
@@ -170,7 +174,7 @@ export const AppointmentModal = ({ onClose }) => {
                 <select
                   id="fittingExperienceType"
                   value={formData.service}
-                  onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                  onChange={(e) => refreshSlots({ service: e.target.value })}
                 >
                   <option value="Signature Bridal Gown Consultation">
                     Signature Bridal Gown Consultation (90 Mins)
@@ -181,10 +185,14 @@ export const AppointmentModal = ({ onClose }) => {
                 </select>
               </div>
 
+              <div className="form-group">
+                <label htmlFor="fittingNotes">Booking notes (optional)</label>
+                <input id="fittingNotes" maxLength={500} value={formData.notes} onChange={e => setFormData({...formData, notes:e.target.value})} />
+              </div>
               {issue && (
                 <p role="alert">
                   {issue}{' '}
-                  <button type="button" onClick={() => setRetry((n) => n + 1)}>
+                  <button type="button" onClick={() => refreshSlots()}>
                     Refresh
                   </button>
                 </p>

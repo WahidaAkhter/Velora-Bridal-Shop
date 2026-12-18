@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 
 const STORAGE_KEY = 'velora_compare';
 const MAX_COMPARE = 3;

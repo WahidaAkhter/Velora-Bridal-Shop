@@ -1,5 +1,5 @@
 import React from 'react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 import { useCatalog } from '../../services/catalogStore';
 import { Home, Search, Heart, ShoppingBag, User } from 'lucide-react';
 

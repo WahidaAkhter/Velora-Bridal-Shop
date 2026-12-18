@@ -7,7 +7,7 @@ export const ROUTE_SEO = {
   delivery:{title:'Delivery | VELORA',description:'Shipping options, delivery charges and cash on delivery.'},
   returns:{title:'Returns | VELORA',description:'Cancel pending orders and request returns.'},
   privacy:{title:'Privacy | VELORA',description:'How VELORA uses your account, order and fitting information.'},
-  terms:{title:'Shopping terms | VELORA',description:'Ordering, pricing and studio previews.'},
+  terms:{title:'Shopping terms | VELORA',description:'Ordering, pricing and delivery.'},
   catalog: {
     title: 'VELORA — Luxury Bridal Boutique & Haute Couture Atelier',
     description: 'Discover handcrafted luxury bridal gowns, bespoke wedding dresses, and couture accessories curated at the VELORA atelier.'
@@ -15,10 +15,6 @@ export const ROUTE_SEO = {
   'all-dresses': {
     title: 'Bridal Gown Collection | VELORA Atelier',
     description: 'Explore our full catalog of handcrafted luxury wedding gowns, from ethereal A-lines to dramatic cathedral ballgowns.'
-  },
-  'gown-studio': {
-    title: 'Gown Styling Studio | VELORA Atelier',
-    description: 'Personalize your bridal look with a gown, veil, belt, sleeves, cape, and colour preview in the VELORA Atelier styling studio.'
   },
   'new-dresses': {
     title: 'New Dresses | VELORA Atelier',

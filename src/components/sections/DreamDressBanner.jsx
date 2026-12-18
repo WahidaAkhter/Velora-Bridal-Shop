@@ -1,7 +1,8 @@
+import { rpc } from '../../services/boutique';
 import React, { useState } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/useApp';
 
 export const DreamDressBanner = () => {
   const { showToast } = useApp();
@@ -14,11 +15,22 @@ export const DreamDressBanner = () => {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const [saving, setSaving] = useState(false);
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.firstName || !formData.email) return;
 
-    setIsSubmitted(true);
+    if (saving) return;
+    setSaving(true);
+    try {
+      await rpc('subscribe', {address: formData.email.trim()});
+      setIsSubmitted(true);
+    } catch {
+      showToast('Could not save your subscription. Please try again.', 'error');
+      return;
+    } finally {
+      setSaving(false);
+    }
     try {
       confetti({
         particleCount: 75,
@@ -48,7 +60,7 @@ export const DreamDressBanner = () => {
             </div>
             <h3 className="dream-success-title">VIP ACCESS GRANTED</h3>
             <p className="dream-success-desc">
-              Thank you, {formData.firstName}! You have been added to our exclusive bridal priority list. Our bridal concierge will reach out to you shortly with early access and private appointment scheduling.
+              Thank you, {formData.firstName}! You have been added to our exclusive bridal priority list. Your email is saved for collection and fitting updates.
             </p>
             <button
               type="button"
@@ -160,7 +172,7 @@ export const DreamDressBanner = () => {
               {/* Row 2 - Col 3: Submit Button */}
               <div className="dream-form-field dream-btn-field">
                 <span className="dream-field-label-spacer" aria-hidden="true">&nbsp;</span>
-                <button type="submit" className="dream-access-btn">
+                <button type="submit" disabled={saving} className="dream-access-btn">
                   GET ACCESS
                 </button>
               </div>

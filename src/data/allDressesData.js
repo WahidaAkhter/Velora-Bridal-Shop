@@ -20,10 +20,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2024/11/LISSY_ML25250_5-1.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2024/12/LISSY_ML25250_00002-534x800.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LISSY_ML25250_5-1.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LISSY_ML25250_5-1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/12/LISSY_ML25250_00002-768x1150-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/12/LISSY_ML25250_00001-768x1150-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2024/11/LISSY_ML25250_5-1.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/7221ce73-c07d-428f-8625-2901dfd1356d?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=5",
     "silhouette": "A-line   SIZES: Made to order in sizes 2 to 28 (US)",
@@ -138,10 +135,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2025/04/Wendall_ML25955_1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2025/04/Wendall_ML25955_1.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Wendall_ML25955_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Wendall_ML25955_1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Wendall_ML25955_2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Wendall_ML25955_6-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2025/04/Wendall_ML25955_1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/1b35cccf-4436-4db7-b091-5489bcde0e54?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line   SIZES: Made to order in sizes 2 to 28 (US)",
@@ -261,10 +255,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2025/04/WARD-ML28888_1.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2025/04/WARD-ML28888_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/WARD-ML28888_1.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/WARD-ML28888_1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/WARD-ML28888_2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/WARD-ML28888_3-1-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2025/04/WARD-ML28888_1.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/90d5b81d-e167-401c-b234-d1c175e8e888?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line   SIZES: Made to order in sizes 2 to 28 (US)",
@@ -383,10 +374,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle3-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/ML26667_Odelle1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/e24cb449-cd38-4963-8669-051e11ffb9e8?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Fit and Flare SIZES: Made to order in sizes 2 to 28 (US)",
@@ -506,10 +494,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/04/ML26832_Opera1-1875x2500.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/04/ML26832_Opera1-1875x2500.jpg",
-      "https://madilane.com/wp-content/uploads/2026/04/ML26832_Opera1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26832_Opera2-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/04/ML26832_Opera1-1875x2500.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/e5186693-a9de-4fe6-89de-649b0b1fc2cd?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line Ballgown SIZES: Made to order in sizes 2 to 28 (US)",
@@ -628,10 +613,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari3-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/ML26857_Ozari1.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/99c79b18-71d6-4c80-a169-8ccee440552d?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line SIZES: Made to order in sizes 2 to 28 (US)",
@@ -745,10 +727,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2024/04/THANE_ML24900_5-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2024/04/THANE_ML24900_1.jpg",
-      "https://madilane.com/wp-content/uploads/2024/04/THANE_ML24900_5-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2024/04/THANE_ML24900_5-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/04/THANE_ML24900_1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2019/02/Thane3-768x1152-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2024/04/THANE_ML24900_5-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/d62aba93-8771-409a-8d0e-bb70cbd2790d?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Fit &amp; Flare SIZES: Available in sizes 2-28 (US). Refer sizing chart SHOWN: Lace/Ivory/Mocha lining ALT SHOWN: Lace, Ivory, Ivory crepe lining here COLOURS: Ivory, Ivory/Sand, Ivory/Mocha, Ivory/Nude. CUSTOMISATIONS: We offer a range of options for our VELORA wedding dresses to suit your personal style, including fabrication, lining, less sparkle, bust cups etc. Ask your retailer what options are available for Thane DETACHABLES: Long sleeves included STYLE CODE: ML24900 MATCHING VEIL: Thane Veil available",
@@ -862,10 +841,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2024/11/LEITH_ML25050_1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2024/11/LEITH_ML25050_1.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LEITH_ML25050_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LEITH_ML25050_1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LEITH_ML25050_4-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LEITH_ML25050_2-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2024/11/LEITH_ML25050_1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/554819f8-01ec-4817-ab3b-1ffd4192f89c?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Fit and flare   SIZES: Made to order in sizes 2 to 28 (US)",
@@ -1229,10 +1205,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2025/11/NIVAYA_ML26111_1.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2025/11/NIVAYA_ML26111_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2025/11/NIVAYA_ML26111_1.jpg",
-      "https://madilane.com/wp-content/uploads/2025/11/NIVAYA_ML26111_1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/11/NIVAYA_ML26111_2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/11/NIVAYA_ML26111_3-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2025/11/NIVAYA_ML26111_1.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/a86cf415-03fd-40e1-9cb0-c186dfb8663c?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line SIZES: Made to order in sizes 2 to 28 (US)",
@@ -1361,10 +1334,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2025/04/Willa_ML25700_1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2025/04/Willa_ML25700_1.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Willa_ML25700_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Willa_ML25700_1-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Willa_ML25700_2-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Willa_ML25700_6-768x1024-381x.jpg"
+      "https://madilane.com/wp-content/uploads/2025/04/Willa_ML25700_1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/79a198ca-4969-4e6e-9b4e-26f7fe0bc471?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line SIZES: Made to order in sizes 2 to 28 (US)",
@@ -1844,10 +1814,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee2-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee3-768x1024-381x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/ML26600_Lissylee1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/139210db-a762-4541-b05c-30b79582d8d5?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Soft A-line SIZES: Made to order in sizes 2 to 28 (US)",
@@ -2322,10 +2289,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35474-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35480-768x1024-381x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/05/OMERA_ML26809-20260107_MadiLaneBridal35453-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/73c01b61-e942-4d72-9717-cb84f76da85d?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line Ballgown SIZES: Made to order in sizes 2 to 28 (US)",
@@ -2441,10 +2405,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-1875x2500.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2026/05/ML26800_Ombre1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-1875x2500.jpg",
-      "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26800_Ombre1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2026/05/ML26800_Ombre2-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2026/04/ML26800_Ombre1-linesheet-1875x2500.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/eac6f3e6-3af9-4690-89a8-3860d1095984?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line Ballgown SIZES: Made to order in sizes 2 to 28 (US)",
@@ -2562,10 +2523,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2024/11/LIANA_ML25070_1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2024/09/LIANA_ML25070_1-1.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LIANA_ML25070_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LIANA_ML25070_1-768x1024-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/09/LIANA_ML25070_1-1-768x1151-381x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LIANA_ML25070_4-768x1024-381x.jpg"
+      "https://madilane.com/wp-content/uploads/2024/11/LIANA_ML25070_1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/9f5f8a5c-af6f-40e3-801f-c2e6657f3fc4?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line   SIZES: Made to order in sizes 2 to 28 (US)",
@@ -2681,10 +2639,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2024/11/LENORA_ML25080_1-600x800.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2024/11/LENORA_ML25080_1.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LENORA_ML25080_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LENORA_ML25080_1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LENORA_ML25080_4-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2024/11/LENORA_ML25080_2-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2024/11/LENORA_ML25080_1-600x800.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/8952e281-9f81-4656-9db6-8bcd2ea62770?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "A-line SIZES: Made to order in sizes 2 to 28 (US)",
@@ -2802,10 +2757,7 @@ export const ALL_SHOP_DRESSES = [
     "hoverImage": "https://madilane.com/wp-content/uploads/2025/04/Walsh_ML25645_1.jpg",
     "images": [
       "https://madilane.com/wp-content/uploads/2025/04/Walsh_ML25645_1-600x800.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Walsh_ML25645_1.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Walsh_ML25645_1-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Walsh_ML25645_2-768x1024-80x.jpg",
-      "https://madilane.com/wp-content/uploads/2025/04/Walsh_ML25645_3-768x1024-80x.jpg"
+      "https://madilane.com/wp-content/uploads/2025/04/Walsh_ML25645_1.jpg"
     ],
     "video": "https://iframe.mediadelivery.net/embed/593660/0e613bdc-2d07-45a7-b89e-068cd8460132?autoplay=true&muted=true&loop=true&controls=false&hide-ui=true&preload=true&t=0",
     "silhouette": "Fit and flare SIZES: Made to order in sizes 2 to 28 (US)",

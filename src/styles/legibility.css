@@ -1,0 +1,16 @@
+.dream-access-btn, .velora-vip-access-btn {
+  background-color: #805440;
+  color: white;
+}
+.velora-auth-eyebrow, .velora-auth-tab:not(.active), .velora-auth-link,
+.velora-compare-kicker, .velora-breadcrumb-link, .pdp-rating-link span,
+.pdp-subtitle, .velora-bride-citation .bride-citation-loc,
+.velora-qa-main-heading, .velora-qa-question-title, .velora-vip-sub {
+  color: #69534c;
+}
+
+.ml-filter-count span, .velora-qa-card.is-open .velora-qa-question-title, .velora-qa-header-btn:hover .velora-qa-question-title { color: #69534c; }
+.velora-vip-submit-btn { background-color: #805440; }
+
+.velora-prompt-title, .velora-prompt-desc, a.velora-breadcrumb-link { color: #503b32; }
+.pdp-stock-pill:not(.is-low):not(.is-out) { color: #285733; }

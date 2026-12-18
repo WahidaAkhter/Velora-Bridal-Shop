@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { useCatalog } from '../services/catalogStore';
 import {rpc} from '../services/boutique'
 import {
@@ -739,7 +739,7 @@ export const AccountPage = () => {
                         <strong>{apt.appointmentDate}</strong> at <strong>{apt.timeSlot}</strong>
                       </p>
                       <p style={{ margin: 0, fontSize: '12px', color: '#756460' }}>
-                        {apt.location || 'VELORA Atelier, 123 Bridal Lane, New York, NY'}
+                        {apt.location || import.meta.env.VITE_BOUTIQUE_ADDRESS || 'Confirm location before travelling'}
                       </p>
                       {apt.notes && (
                         <p style={{ margin: '8px 0 0 0', fontSize: '12px', color: '#887B75', fontStyle: 'italic' }}>

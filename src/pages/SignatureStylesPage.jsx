@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/useApp';
 import { SIGNATURE_GOWNS_PAGES } from '../data/signatureStylesData';
 import { PageBackBar } from '../components/common/PageBackBar';
 import { Heart, ChevronRight } from 'lucide-react';
@@ -101,12 +101,6 @@ export const SignatureStylesPage = () => {
                 key={gown.id}
                 className="signature-gown-item"
                 onClick={() => handleCardClick(gown)}
-                role="button"
-                tabIndex={0}
-                aria-label={`View gown: ${gown.name}`}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleCardClick(gown);
-                }}
               >
                 {/* Image Container with Floating Heart Button */}
                 <div className="signature-media-wrap">
@@ -143,7 +137,7 @@ export const SignatureStylesPage = () => {
                 </div>
 
                 {/* Minimal All-Caps Centered Name (Matching Reference Image) */}
-                <h3 className="signature-gown-title">{gown.name}</h3>
+                <h3 className="signature-gown-title"><button type="button" className="catalog-item-link">{gown.name}</button></h3>
               </div>
             );
           })}

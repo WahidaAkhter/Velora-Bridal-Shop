@@ -4,7 +4,7 @@
  * 
  * - Loads products and embedded variants from Supabase using the read-only publishable key (.env.local)
  * - Maps every database row using mapRowToProduct()
- * - Deep-compares all 298 products and 1462 variants against PRODUCTS from src/data/products.js
+ * - Deep-compares all products and variants against PRODUCTS from src/data/products.js
  * - Prints a list of every field difference grouped by field name
  * - Target: Zero differences
  */
