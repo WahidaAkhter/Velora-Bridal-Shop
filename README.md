@@ -1,6 +1,6 @@
 # VELORA Atelier
 
-A bridal shop built with React, Vite, Express and Supabase. The ordering flow uses cash on delivery. The database deployment and public hosting still require configuration.
+A bridal shop built with React, Vite, Express and Supabase. Customers pay by card through Stripe test mode, or reserve and pay at the boutique. Test mode never charges real money. The database deployment and public hosting still require configuration.
 
 - [Internship report, feature list, diagrams and screenshots](docs/INTERNSHIP-REPORT.md)
 - [Setup, environment, database deployment, staff access and API reference](docs/OPERATIONS.md)
@@ -15,7 +15,7 @@ Use Node 24. Install dependencies with `npm ci` and `npm ci --prefix server`. Fo
 | Route | Operation |
 | --- | --- |
 | /dresses | Browse, filter and compare the catalog |
-| /checkout | Review address, delivery and COD total |
+| /checkout | Review address, delivery, payment method and total |
 | /account/orders | Review invoices, shipment references, cancellations and returns |
 | /account/appointments | Review and cancel fitting requests |
 | /admin | Boutique desk for staff with a verified admin profile |

@@ -26,6 +26,8 @@ import {
   persist,
   readSection,
   checkout,
+  forgetCheckoutAttempts,
+  startCardPayment,
 } from '../services/boutique';
 
 import { AppContext } from './useApp';
@@ -939,7 +941,21 @@ export const AppProvider = ({ children }) => {
       'Thank you. Your review is awaiting approval.',
     );
   };
-  const placeOrder = async ({ shippingAddress }) => {
+  const finishOrder = (order) => {
+    if (user.id)
+      setUser((prev) =>
+        prev.id === user.id
+          ? { ...prev, orders: [order, ...prev.orders.filter((o) => o.id !== order.id)] }
+          : prev,
+      );
+    forgetCheckoutAttempts();
+    setSelectedOrderDetails(order);
+    clearCart();
+    navigate(user.id ? '/account/orders' : '/', { replace: true });
+    loadProducts();
+    return order;
+  };
+  const placeOrder = async ({ shippingAddress, payment }) => {
     try {
       const order = await checkout(
         cartItems,
@@ -947,14 +963,15 @@ export const AppProvider = ({ children }) => {
         shippingMethod.id,
         appliedVoucher?.code,
         getCartTotal(),
+        payment,
       );
-      if (user.id)
-        setUser((prev) => (prev.id === user.id ? { ...prev, orders: [order, ...prev.orders] } : prev));
-      setSelectedOrderDetails(order);
-      clearCart();
-      navigate(user.id ? '/account/orders' : '/', { replace: true });
-      loadProducts();
-      return order;
+      if (payment === 'card') {
+        const next = await startCardPayment(order.id);
+        // The bag stays as it is until Stripe confirms the payment.
+        if (next.url) return { redirect: next.url };
+        return finishOrder(orderView(next.order));
+      }
+      return finishOrder(order);
     } catch (e) {
       showToast(feedback(e), 'error');
       loadProducts();
@@ -1049,6 +1066,7 @@ export const AppProvider = ({ children }) => {
         getGiftCardCredit,
         getCartTotal,
         placeOrder,
+        finishOrder,
         selectedOrderDetails,
         setSelectedOrderDetails,
         toast,

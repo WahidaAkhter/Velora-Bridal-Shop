@@ -52,12 +52,24 @@ const order = {
   shipping: 0,
   tax: variant.price * 0.08,
   total: variant.price * 1.08,
-  payment_status: 'pending_cod',
-  payment_method: 'Cash on Delivery',
+  payment_status: 'pay_at_boutique',
+  payment_method: 'Pay at boutique',
 };
 let posted;
+let cardReady = false;
+let paid = false;
+const cardOrder = { ...order, payment_status: 'awaiting_payment', payment_method: 'Card' };
 await page.route('**/*', (r) => {
   const u = new URL(r.request().url());
+  if (u.origin === origin && u.pathname.startsWith('/api/payments/'))
+    return r.fulfill({
+      json: {
+        config: { card: cardReady },
+        session: { url: origin + '/checkout?payment=' + (paid ? 'success&session_id=cs_test_1' : 'cancelled&order=order1') },
+        confirm: { order: { ...cardOrder, payment_status: 'paid' } },
+        cancel: { order: { ...cardOrder, status: 'cancelled', payment_status: 'cancelled' } },
+      }[u.pathname.split('/').at(-1)],
+    });
   if (u.origin === origin) return r.continue();
   if (u.hostname !== host) return r.abort();
   const table = u.pathname.split('/').at(-1);
@@ -78,7 +90,7 @@ await page.route('**/*', (r) => {
     profiles: u.searchParams.has('id') ? profile : [profile],
     user: session.user,
     get_my_tier: {},
-    place_order: order,
+    place_order: posted?.payment === 'card' || r.request().postDataJSON()?.payment === 'card' ? cardOrder : order,
     appointments: [
       {
         id: 'appt',
@@ -105,19 +117,41 @@ try {
     },
     { host, session, product, variant },
   );
-  await page.goto(origin + '/checkout');
   const inputs = page.locator('.address-form-grid input:not([type=checkbox])');
-  await inputs.first().waitFor();
-  for (let i = 0; i < (await inputs.count()); i++)
-    await inputs.nth(i).fill(i === 0 ? 'buyer@example.org' : 'Test123');
-  for (const name of ['Continue to Delivery', 'Continue to Payment', 'Review Order Details', 'Place order'])
-    await page
-      .getByRole('button', { name: new RegExp(name, 'i') })
-      .first()
-      .click();
+  const press = async (...names) => {
+    for (const name of names) await page.getByRole('button', { name: new RegExp(name, 'i') }).first().click();
+  };
+  const fill = async () => {
+    await page.goto(origin + '/checkout');
+    await inputs.first().waitFor();
+    for (let i = 0; i < (await inputs.count()); i++)
+      await inputs.nth(i).fill(i === 0 ? 'buyer@example.org' : 'Test123');
+  };
+  await fill();
+  await press('Continue to Delivery', 'Continue to Payment');
+  assert(await page.getByRole('radio', { name: /^Card/ }).isDisabled());
+  await press('Review Order Details', 'Place order');
   await page.locator('.order-receipt-modal').waitFor();
   assert.equal(posted.items[0].variant_id, variant.id);
-  console.log('Guest browser COD passed');
+  assert.equal(posted.payment, 'boutique');
+  assert.match(await page.locator('.order-receipt-modal').innerText(), /Due at boutique/);
+  console.log('Guest pay-at-boutique order passed');
+  cardReady = true;
+  await fill();
+  const cardSteps = ['Continue to Delivery', 'Continue to Payment', 'Review Order Details', 'Continue to card payment'];
+  await press(...cardSteps);
+  await page.waitForURL(origin + '/checkout');
+  await inputs.first().waitFor();
+  assert.equal(await inputs.nth(1).inputValue(), 'Test123');
+  assert.equal(await page.locator('.summary-item-row').count(), 1);
+  console.log('Cancelled card payment kept the bag and address');
+  paid = true;
+  await press(...cardSteps);
+  await page.locator('.order-receipt-modal').waitFor();
+  assert.equal(posted.payment, 'card');
+  assert.match(await page.locator('.order-receipt-modal').innerText(), /Status: Paid/);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('aura_cart') || '[]').length), 0);
+  console.log('Paid card order passed');
   if (process.env.CAPTURE)
     await page.locator('.order-receipt-modal').screenshot({ path: '.taste-skill/receipt.png' });
   await page.goto(origin + '/admin');

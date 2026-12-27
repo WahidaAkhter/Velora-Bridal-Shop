@@ -19,13 +19,14 @@ For the combined production build, run `npm run build` and then `npm start`. The
 | .env.server or runtime | STYLIST_PROVIDER | ollama or openrouter |
 | .env.server or runtime | OLLAMA_BASE_URL and OLLAMA_MODEL | Reachable model server and installed model, defaults to local port 11434 and qwen3:1.7b |
 | .env.server or runtime | OPENROUTER_API_KEY | Server-only key if using OpenRouter |
-| Seed process only | SUPABASE_URL and SUPABASE_SECRET_KEY | Privileged initial import to a new database |
+| .env.server or runtime | SUPABASE_URL and SUPABASE_SECRET_KEY | Server-only. Settles card orders, and seeds a new database |
+| .env.server or runtime | STRIPE_SECRET_KEY | Server-only Stripe test key beginning sk_test_. Live keys are refused. Leave blank to offer boutique payment only |
 
 Rebuild after changing Vite variables. Keep privileged values out of source control and client variables.
 
 ## Database rollout
 
-1. Start with a staging project. For an existing database, back it up and check the migration history. For a fresh one, execute SQL files in [supabase/migrations](../supabase/migrations) in numeric order, 001, 002, 003, 005, 007 and 008. Apply each once. Migration 008 renames the existing order function and changes the client contract. Deploy it together with this frontend.
+1. Start with a staging project. For an existing database, back it up and check the migration history. For a fresh one, execute SQL files in [supabase/migrations](../supabase/migrations) in numeric order, 001, 002, 003, 005, 007, 008 and 009. Apply each once. Migration 008 renames the existing order function and changes the client contract. Migration 009 replaces cash on delivery with card and boutique payment. Deploy both together with this frontend and server.
 2. Use `npm run seed -- --dry-run` to check catalog payloads. Only on an empty target, run `npm run seed` with the seed credentials. Reseeding can overwrite live prices and stock.
 3. Enable email sign-in and configure Google in Supabase Auth. Use the Supabase provider callback in Google, then add the web origin and /reset-password paths to Auth redirect settings. Exercise signup confirmation, reset and sign-out with test accounts.
 4. Create the staff account through Auth. From the trusted database console, review existing administrators and assign the identified account using its verified UUID. Never promote through signup metadata.
@@ -43,8 +44,10 @@ update public.profiles set role = 'admin' where id = '<staff-uuid>'::uuid;
 | Operation | Inputs and effect |
 | --- | --- |
 | voucher_preview, published_offers | Check a supplied code or list active advertised offers. The order transaction checks validity again. |
-| place_order | Variant IDs and quantities, optional look notes, address, delivery code, voucher, expected USD total and random attempt UUID. Returns a stored order with item snapshots. Reuses the same attempt for a retry in the current tab. |
-| manage_order | Order ID and action. Customers can cancel a pending order or request a delivered return. Dispatch requires carrier and tracking number. Staff confirm cash together with delivery. |
+| place_order | Variant IDs and quantities, optional look notes, address, delivery code, voucher, expected USD total, random attempt UUID and payment method, card or boutique. Returns a stored order with item snapshots. Reuses the same attempt for a retry in the current tab. |
+| manage_order | Order ID and action. Customers can cancel a pending order or request a delivered return. Dispatch requires carrier and tracking number. Staff record boutique payments before dispatch, and mark refunds after sending them. Unpaid card orders cannot be confirmed. |
+| card_payment, unsettled_payments | Service role only. The Express server records a Stripe session, marks it paid after checking the amount and order with Stripe, or cancels the order and restores stock. |
+| POST /api/payments/session, confirm, cancel | Opens Stripe Checkout for an order, checks the result with Stripe, or releases an unpaid order. GET /api/payments/config reports whether card payment is set up. The server also releases payments abandoned for an hour, checking every ten minutes while it is running. |
 | fitting_slots, book_fitting, close_fitting | New York salon date and time, service and contact details. A pending request holds the slot. Staff can approve, reschedule, complete or cancel it. |
 | save_address | Owner address ID, address fields, optional removal. Preserves a default for remaining addresses. |
 | subscribe | Normalized email insert. Existing emails succeed without duplicate rows. |
@@ -67,7 +70,8 @@ update public.profiles set role = 'admin' where id = '<staff-uuid>'::uuid;
 ## Acceptance checks requiring a connected staging project
 
 - Register two customers and a staff user. Confirm email, test OAuth and reset, sign out and verify private state isolation. Reopen the account from another device and compare saved items.
-- Submit guest and member COD orders, retry an interrupted request, exhaust a variant and check that the failed order leaves the bag intact. Compare the invoice with database item snapshots.
+- Pay with Stripe test card 4242 4242 4242 4242, a declined card 4000 0000 0000 0002, and leave the Stripe page unpaid. Compare each order with the Stripe test dashboard.
+- Submit guest and member boutique orders, retry an interrupted request, exhaust a variant and check that the failed order leaves the bag intact. Compare the invoice with database item snapshots.
 - Update a price, add a variant, issue an expiring code, approve a review, approve a fitting and try an overlapping reservation. Recheck from the storefront.
 - Dispatch with real test tracking data, confirm delivery, request and process a return. Reconcile the sales and stock figures manually. Staff handle physical returns and refunds outside the application.
 - Verify AI provider connectivity, accessibility with a keyboard and screen reader, actual mobile performance, and consistent behavior across browsers.

@@ -130,6 +130,12 @@ I split page code into separate downloads. The main JavaScript file fell from 1,
 
 The route checks cover page rendering and selected workflows. They do not certify every interaction or live transaction. The 100 supplemental URLs are editorial product views. The database seed still covers 300 distinct products.
 
+## Payment update, 27 December 2026
+
+I replaced cash on delivery with two choices: card payment through Stripe test mode, and reservation with payment at the boutique. The earlier sections describe the cash-on-delivery version. Stripe hosts the card form, so card details never reach the shop. The server accepts only test keys and marks an order paid after checking the order, amount and currency with Stripe. Leaving the payment page unpaid restores stock and keeps the bag. Staff record boutique payments before dispatch.
+
+[Payment tests](../tests/payments.mjs) run the server and all migrations against a simulated Stripe service. They cover repeated clicks, cancellation, payment during cancellation, incorrect amounts, abandoned orders and outages. The hosted Supabase project is reachable again, and migrations 008 and 009 were applied to it on 27 December. This supersedes the database note in the next section. A payment through Stripe's own test environment and a complete order on the hosted database still need verification.
+
 ## Limits and next validation
 
 The configured Supabase hostname did not resolve during this session. Migration 008 was not applied remotely. Live sign-in, OAuth callbacks, password recovery, cross-device persistence, hosted AI replies and public deployment still require verification. No gateway, automated refunds, courier integration or bulk email delivery is included. Staff record shipment and cash status manually. An approved return does not trigger a financial transfer. Customer policies and shop terms are project drafts.

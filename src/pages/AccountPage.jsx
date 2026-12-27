@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/useApp';
 import { useCatalog } from '../services/catalogStore';
-import {rpc} from '../services/boutique'
+import {rpc,paymentLabel} from '../services/boutique'
 import {
   User,
   Package,
@@ -435,7 +435,7 @@ export const AccountPage = () => {
                     <div className="order-card-footer">
                       <div className="tracking-info">
                         <Clock size={15} className="text-accent" />
-                        <span>{ord.trackingNumber ? ord.carrier+' · '+ord.trackingNumber : ord.status==='cancelled'?'Cancelled':'Awaiting dispatch'}</span>
+                        <span>{ord.trackingNumber ? ord.carrier+' · '+ord.trackingNumber : ord.status==='cancelled'?'Cancelled':'Awaiting dispatch'} · {paymentLabel(ord.paymentStatus)}</span>
                       </div>
 
                       <div className="order-actions">

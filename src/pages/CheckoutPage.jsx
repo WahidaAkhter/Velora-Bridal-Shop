@@ -1,9 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 import { PageBackBar } from '../components/common/PageBackBar';
 import { Check, CreditCard, Truck, MapPin, Lock, ArrowLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { cardAvailable, confirmCardPayment, cancelCardPayment, feedback } from '../services/boutique';
+
+// Stripe opens on its own page, so keep the typed address for a customer who comes back unpaid.
+const FORM_KEY = 'checkout:form';
+const savedForm = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(FORM_KEY));
+  } catch {
+    return null;
+  }
+};
+const celebrate = () => {
+  try {
+    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+  } catch { /* Animation is optional after a confirmed order. */ }
+};
 
 export const CheckoutPage = () => {
   const {
@@ -22,6 +38,7 @@ export const CheckoutPage = () => {
     user,
     addAddress,
     placeOrder,
+    finishOrder,
     formatPrice,
     showToast,
     selectedOrderDetails,
@@ -29,16 +46,56 @@ export const CheckoutPage = () => {
   } = useApp();
 
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const returning = params.get('payment');
+  const settled = useRef(false);
+  const [returnError, setReturnError] = useState('');
+
+  const settleReturn = async () => {
+    setReturnError('');
+    try {
+      const order =
+        returning === 'success'
+          ? await confirmCardPayment(params.get('session_id'))
+          : await cancelCardPayment(params.get('order'));
+      if (order.paymentStatus === 'paid') {
+        sessionStorage.removeItem(FORM_KEY);
+        finishOrder(order);
+        celebrate();
+        return;
+      }
+      showToast(
+        order.paymentStatus === 'refund_due'
+          ? 'This order was cancelled before payment finished. Contact the boutique about your refund.'
+          : 'Card payment was not completed. Your bag is still here.',
+        'info',
+      );
+      navigate('/checkout', { replace: true });
+    } catch (e) {
+      setReturnError(feedback(e));
+    }
+  };
+  useEffect(() => {
+    if (restoringBag || !returning || settled.current) return;
+    settled.current = true;
+    settleReturn();
+  });
 
   useEffect(() => {
-    if (!restoringBag && cartItems.length === 0 && !selectedOrderDetails) {
+    if (!returning && !restoringBag && cartItems.length === 0 && !selectedOrderDetails) {
       showToast('Your bag is empty. Please add items before checking out.', 'info');
       navigate('/dresses', { replace: true });
     }
-  }, [restoringBag, cartItems.length, selectedOrderDetails, navigate, showToast]);
+  }, [returning, restoringBag, cartItems.length, selectedOrderDetails, navigate, showToast]);
 
   const [step, setStep] = useState(1); // 1: Address, 2: Shipping, 3: Payment, 4: Review
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [cardReady, setCardReady] = useState(null);
+  const [chosenPayment, setPayment] = useState(null);
+  useEffect(() => {
+    cardAvailable().then(setCardReady);
+  }, []);
+  const payment = chosenPayment || (cardReady ? 'card' : 'boutique');
 
   // Shipping Address Form State
   const defaultAddr = (user?.addresses || []).find((a) => a.isDefault) || user?.addresses?.[0] || {};
@@ -46,7 +103,7 @@ export const CheckoutPage = () => {
 
   const initialEmail = user?.email && user.email !== 'eleanor.vance@example.com' ? user.email : '';
 
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState(() => savedForm() || {
     email: null,
     firstName: defaultAddr.firstName || '',
     lastName: defaultAddr.lastName || '',
@@ -84,6 +141,7 @@ export const CheckoutPage = () => {
     try {
       const effectiveEmail = displayEmail.trim();
       const res = await placeOrder({
+        payment,
         shippingAddress: {
           firstName: formData.firstName,
           lastName: formData.lastName,
@@ -100,13 +158,13 @@ export const CheckoutPage = () => {
       if (res) {
         if (user.id && formData.saveAddress)
           await addAddress({ ...formData, title: formData.city, isDefault: false });
-        try {
-          confetti({
-            particleCount: 100,
-            spread: 70,
-            origin: { y: 0.6 },
-          });
-        } catch { /* Animation is optional after a confirmed order. */ }
+        if (res.redirect) {
+          sessionStorage.setItem(FORM_KEY, JSON.stringify({ ...formData, saveAddress: false }));
+          window.location.assign(res.redirect);
+          return;
+        }
+        sessionStorage.removeItem(FORM_KEY);
+        celebrate();
       }
     } finally {
       setIsSubmitting(false);
@@ -125,6 +183,24 @@ export const CheckoutPage = () => {
       <p role="status" className="care-page">
         Restoring your bag…
       </p>
+    );
+  if (returning)
+    return (
+      <div className="care-page" role="status">
+        {returnError ? (
+          <>
+            <h1>We could not check your payment</h1>
+            <p style={{ marginBlock: 24 }}>
+              {returnError} If you completed the payment, do not pay again. Check once more in a moment.
+            </p>
+            <button className="btn btn-primary" onClick={settleReturn}>
+              Check again
+            </button>
+          </>
+        ) : (
+          <p>Checking your payment…</p>
+        )}
+      </div>
     );
   if (cartItems.length === 0) {
     if (selectedOrderDetails) return null;
@@ -160,7 +236,7 @@ export const CheckoutPage = () => {
           <span>▲ VELORA CHECKOUT</span>
         </div>
         <div className="security-tag text-muted">
-          <Lock size={14} className="text-success" /> Cash on delivery
+          <Lock size={14} className="text-success" /> Secure checkout
         </div>
       </div>
 
@@ -178,7 +254,7 @@ export const CheckoutPage = () => {
         <div className="step-connector" />
         <div className={`step-item ${step >= 3 ? 'active' : ''} ${step > 3 ? 'completed' : ''}`}>
           <div className="step-num">{step > 3 ? <Check size={14} /> : 3}</div>
-          <span>3. Payment Integration</span>
+          <span>3. Payment</span>
         </div>
         <div className="step-connector" />
         <div className={`step-item ${step >= 4 ? 'active' : ''}`}>
@@ -434,10 +510,48 @@ export const CheckoutPage = () => {
             <div className="step-box glass-panel animate-fade-in">
               <div className="step-box-header">
                 <CreditCard size={20} className="text-accent" />
-                <h3>3. Cash on delivery</h3>
+                <h3>3. Choose how to pay</h3>
               </div>
 
-              <p>Pay the courier USD {total.toFixed(2)} at delivery. No payment is taken online.</p>
+              <div className="shipping-options-list">
+                {[
+                  {
+                    id: 'card',
+                    name: 'Card',
+                    badge: 'DEMO',
+                    detail:
+                      cardReady === false
+                        ? 'Card payment is not available right now.'
+                        : 'You will continue to Stripe. This is a demo, so no money is charged. Use card 4242 4242 4242 4242 with any future date and CVC.',
+                  },
+                  {
+                    id: 'boutique',
+                    name: 'Pay at boutique',
+                    detail:
+                      'Reserve now and pay at the New York boutique. We dispatch your order once payment is recorded.',
+                  },
+                ].map((option) => (
+                  <label
+                    key={option.id}
+                    className={`shipping-option-card ${payment === option.id ? 'selected' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentOption"
+                      disabled={option.id === 'card' && !cardReady}
+                      checked={payment === option.id}
+                      onChange={() => setPayment(option.id)}
+                    />
+                    <div className="option-info">
+                      <div className="option-header-row">
+                        <strong>{option.name}</strong>
+                        {option.badge && <span className="badge badge-primary">{option.badge}</span>}
+                      </div>
+                      <span className="option-time text-muted">{option.detail}</span>
+                    </div>
+                  </label>
+                ))}
+              </div>
 
               <div className="form-actions-bar mt-6">
                 <button type="button" className="btn btn-outline" onClick={() => setStep(2)}>
@@ -488,7 +602,9 @@ export const CheckoutPage = () => {
 
                 <div className="review-block">
                   <span className="block-title">Payment Method:</span>
-                  <p>Cash on delivery · USD {total.toFixed(2)}</p>
+                  <p>
+                    {payment === 'card' ? 'Card (demo, no money is charged)' : 'Pay at boutique'} · USD {total.toFixed(2)}
+                  </p>
                   <button onClick={() => setStep(3)} className="btn-link">
                     Review payment
                   </button>
@@ -505,7 +621,9 @@ export const CheckoutPage = () => {
                 ) : (
                   <>
                     <Lock size={18} />{' '}
-                    {isSupabaseConfigured ? 'Place order · USD ' + total.toFixed(2) : 'Checkout unavailable'}
+                    {!isSupabaseConfigured
+                      ? 'Checkout unavailable'
+                      : (payment === 'card' ? 'Continue to card payment · USD ' : 'Place order · USD ') + total.toFixed(2)}
                   </>
                 )}
               </button>

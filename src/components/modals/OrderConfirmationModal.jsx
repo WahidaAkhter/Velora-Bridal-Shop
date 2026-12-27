@@ -1,4 +1,5 @@
 import React from 'react';
+import { paymentLabel } from '../../services/boutique';
 
 import {
   X,
@@ -94,7 +95,7 @@ export const OrderConfirmationModal = ({ order, onClose }) => {
             </div>
             <p>{order.paymentMethod}</p>
             <span className="badge badge-primary mt-1">
-              Status: {order.paymentStatus === 'pending_cod' ? 'Pending (COD)' : order.paymentStatus}
+              Status: {paymentLabel(order.paymentStatus)}
             </span>
           </div>
 

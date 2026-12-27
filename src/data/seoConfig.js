@@ -4,7 +4,7 @@
  */
 
 export const ROUTE_SEO = {
-  delivery:{title:'Delivery | VELORA',description:'Shipping options, delivery charges and cash on delivery.'},
+  delivery:{title:'Delivery | VELORA',description:'Shipping options, delivery charges and payment options.'},
   returns:{title:'Returns | VELORA',description:'Cancel pending orders and request returns.'},
   privacy:{title:'Privacy | VELORA',description:'How VELORA uses your account, order and fitting information.'},
   terms:{title:'Shopping terms | VELORA',description:'Ordering, pricing and delivery.'},

@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 import { supabase as db } from '../lib/supabaseClient';
-import { unwrap, rpc, feedback, fittingView } from '../services/boutique';
+import { unwrap, rpc, feedback, fittingView, paymentLabel } from '../services/boutique';
 
 const sections = {
   Overview: '',
@@ -54,7 +54,7 @@ async function all(table) {
 }
 function Overview({ data: d, go }) {
   const sales = d.Orders.filter((o) => o.status === 'delivered' && o.return_status !== 'Received');
-  const pending = d.Orders.filter((o) => o.status === 'pending');
+  const pending = d.Orders.filter((o) => o.status === 'pending' && o.payment_status !== 'awaiting_payment');
   const low = d.Inventory.filter((v) => v.stock <= 3);
   const booked = d.Fittings.filter((a) => ['Pending','Confirmed'].includes(a.status)).sort((a, b) =>
     a.slot_start.localeCompare(b.slot_start),
@@ -346,13 +346,21 @@ export default function Desk() {
             </details>
           </div>
           <span>
-            {label(r.status)} · {r.payment_status} {r.return_status}
+            {label(r.status)} · {r.payment_method} · {paymentLabel(r.payment_status)} {r.return_status}
           </span>
           <b>{money(r.total)}</b>
           <div>
+            {r.payment_status === 'pay_at_boutique' &&
+              action('Record payment', () => confirm('Has the customer paid ' + money(r.total) + '?') && move('paid')())}
+            {r.payment_status === 'refund_due' &&
+              action('Mark refunded', () => confirm('Refund already sent in Stripe or at the boutique?') && move('refunded')())}
             {next[r.status] &&
+              r.payment_status !== 'awaiting_payment' &&
+              !(r.status === 'in_production' && r.payment_status === 'pay_at_boutique') &&
               action(
-                r.status === 'shipped' ? 'Confirm delivery & cash' : label(next[r.status]),
+                r.status === 'shipped'
+                  ? r.payment_status === 'pending_cod' ? 'Confirm delivery & cash' : 'Confirm delivery'
+                  : label(next[r.status]),
                 move(next[r.status]),
               )}
             {['pending', 'confirmed', 'in_production'].includes(r.status) &&

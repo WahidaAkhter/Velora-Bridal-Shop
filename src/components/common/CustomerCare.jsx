@@ -5,7 +5,7 @@ const pages = {
   delivery: [
     'Delivery',
     'Choose a delivery method at checkout. Standard delivery costs $5 and is free on orders of $100 or more. Priority costs $15. Eco delivery is free. Delivery estimates exclude time spent making or altering a gown.',
-    'Pay the USD total shown at checkout when the courier delivers your order. Signed-in customers can find shipment details in Order History once the boutique dispatches the order.',
+    'Pay the USD total by card at checkout, or reserve your order and pay at the boutique before we dispatch it. Card payment is currently a demonstration and no money is charged. Signed-in customers can find shipment details in Order History once the boutique dispatches the order.',
   ],
   returns: [
     'Cancellations and returns',
@@ -14,7 +14,7 @@ const pages = {
   ],
   privacy: [
     'Privacy',
-    'We use your contact and delivery details to manage orders and fittings. Signed-in customers can save addresses, shopping bags, wishlists and recent stylist messages across devices. Guest bags use browser storage.',
+    'We use your contact and delivery details to manage orders and fittings. Card details are entered on Stripe and are never seen or stored by the boutique. Signed-in customers can save addresses, shopping bags, wishlists and recent stylist messages across devices. Guest bags use browser storage.',
     'Stylist questions and recent messages may be processed by an external AI provider. Avoid sharing private details in chat. Approved reviews display the name you submit. Newsletter signup records your email separately.',
   ],
   terms: [
