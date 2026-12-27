@@ -2920,12 +2920,26 @@ body.modal-open .hero-popout-wrapper {
     padding: 0 20px;
   }
 
+  /* The copy sits on top of the photo here, so fade the photo out behind it. */
+  .luxe-hero-container::before {
+    content: '';
+    position: absolute;
+    inset: -36px 0 -80px;
+    background: linear-gradient(to bottom, rgba(243, 239, 233, 0.95) calc(100% - 110px), rgba(243, 239, 233, 0));
+    pointer-events: none;
+  }
+
+  .luxe-hero-section .luxe-btn-outline {
+    background: #FFFFFF;
+  }
+
   .luxe-hero-left {
     max-width: 100%;
     width: 100%;
     align-items: center;
     text-align: center;
     margin-bottom: 16px;
+    position: relative;
   }
 
   .luxe-hero-desc {
